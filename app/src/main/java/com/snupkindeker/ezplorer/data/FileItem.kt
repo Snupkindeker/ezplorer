@@ -5,7 +5,7 @@ import android.net.Uri
 data class FileItem(
     val id: String,
     val name: String,
-    val uri: Uri,
+    val uri: Uri? = null,
     val path: String,
     val mimeType: String?,
     val size: Long,

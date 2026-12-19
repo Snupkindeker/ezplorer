@@ -175,9 +175,12 @@ class FileRepository(private val context: Context) {
             fun addMatch(item: FileItem) {
                 if (heap.size < limit) {
                     heap.add(item)
-                } else if (item.dateModified > heap.peek().dateModified) {
-                    heap.poll()
-                    heap.add(item)
+                } else {
+                    val oldest = heap.peek()
+                    if (oldest != null && item.dateModified > oldest.dateModified) {
+                        heap.poll()
+                        heap.add(item)
+                    }
                 }
             }
 

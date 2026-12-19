@@ -10,7 +10,6 @@ class CategoryFiltersTest {
     private fun file(name: String) = FileItem(
         id = name,
         name = name,
-        uri = android.net.Uri.EMPTY,
         path = "/storage/emulated/0/$name",
         mimeType = null,
         size = 0,

@@ -5,6 +5,8 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.snupkindeker.ezplorer.data.FileItem
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 
 data class FileVisual(
     val icon: ImageVector,
@@ -58,10 +60,10 @@ object FileIconMapper {
 
             mime.startsWith("text/") || mime == "application/json" ||
                     ext in setOf("txt", "md", "log", "json", "xml") ->
-                FileVisual(Icons.Rounded.Article, Color(0xFF00BCD4))
+                FileVisual(Icons.AutoMirrored.Rounded.Article, Color(0xFF00BCD4))
 
             else ->
-                FileVisual(Icons.Rounded.InsertDriveFile, Color(0xFF90A4AE))
+                FileVisual(Icons.AutoMirrored.Rounded.InsertDriveFile, Color(0xFF90A4AE))
         }
     }
 
