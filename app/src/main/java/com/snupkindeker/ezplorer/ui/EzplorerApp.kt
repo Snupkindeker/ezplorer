@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import java.io.File
 
@@ -18,15 +20,15 @@ import java.io.File
 fun EzplorerApp() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var browserState by remember { mutableStateOf<BrowserState?>(null) }
+    var searchOverlay by remember { mutableStateOf(false) }
 
+    val saveableStateHolder = rememberSaveableStateHolder()
     val storageRoot = remember { Environment.getExternalStorageDirectory() }
     val downloadsDir = remember { File(storageRoot, Environment.DIRECTORY_DOWNLOADS) }
 
-    fun handleBack() {
+    fun closeBrowserLevel() {
         when (val current = browserState) {
-            is BrowserState.Category -> {
-                browserState = null
-            }
+            is BrowserState.Category -> browserState = null
             is BrowserState.Directory -> {
                 val parent = current.dir.parentFile
                 val rootPath = storageRoot.absolutePath
@@ -40,15 +42,33 @@ fun EzplorerApp() {
         }
     }
 
-    BackHandler(enabled = browserState != null) {
-        handleBack()
+    BackHandler(enabled = searchOverlay || browserState != null) {
+        if (searchOverlay) {
+            searchOverlay = false
+        } else {
+            closeBrowserLevel()
+        }
     }
 
+    // Поиск, открытый поверх браузера (лупа в FileBrowserScreen)
+    if (searchOverlay) {
+        SearchScreen(
+            onOpenDirectory = { dir ->
+                searchOverlay = false
+                browserState = BrowserState.Directory(dir)
+            },
+            onBack = { searchOverlay = false }
+        )
+        return
+    }
+
+    // Браузер папок / категорий
     if (browserState != null) {
         FileBrowserScreen(
             state = browserState!!,
-            onBack = { handleBack() },
-            onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) }
+            onBack = { closeBrowserLevel() },
+            onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
+            onSearchClick = { searchOverlay = true }
         )
         return
     }
@@ -68,6 +88,12 @@ fun EzplorerApp() {
                     icon = { Icon(Icons.Rounded.Explore, contentDescription = "Обзор") },
                     label = { Text("Обзор") }
                 )
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = { Icon(Icons.Rounded.Search, contentDescription = "Поиск") },
+                    label = { Text("Поиск") }
+                )
             }
         }
     ) { innerPadding ->
@@ -76,19 +102,26 @@ fun EzplorerApp() {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (selectedTab) {
-                0 -> RecentFilesScreen()
-                1 -> OverviewScreen(
-                    onCategoryClick = { category ->
-                        browserState = BrowserState.Category(category)
-                    },
-                    onDownloadsClick = {
-                        browserState = BrowserState.Directory(downloadsDir)
-                    },
-                    onStorageClick = {
-                        browserState = BrowserState.Directory(storageRoot)
-                    }
-                )
+            saveableStateHolder.SaveableStateProvider(selectedTab) {
+                when (selectedTab) {
+                    0 -> RecentFilesScreen()
+                    1 -> OverviewScreen(
+                        onCategoryClick = { category ->
+                            browserState = BrowserState.Category(category)
+                        },
+                        onDownloadsClick = {
+                            browserState = BrowserState.Directory(downloadsDir)
+                        },
+                        onStorageClick = {
+                            browserState = BrowserState.Directory(storageRoot)
+                        }
+                    )
+                    2 -> SearchScreen(
+                        onOpenDirectory = { dir ->
+                            browserState = BrowserState.Directory(dir)
+                        }
+                    )
+                }
             }
         }
     }

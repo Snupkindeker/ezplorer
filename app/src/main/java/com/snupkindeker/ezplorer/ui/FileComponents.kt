@@ -27,7 +27,8 @@ fun DateHeader(label: String) {
 @Composable
 fun FileListRow(
     file: FileItem,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    subtitle: String = file.fileTypeLabel
 ) {
     Row(
         modifier = Modifier
@@ -50,7 +51,7 @@ fun FileListRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = file.fileTypeLabel,
+                text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

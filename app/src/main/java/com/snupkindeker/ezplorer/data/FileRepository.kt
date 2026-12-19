@@ -8,10 +8,13 @@ import com.snupkindeker.ezplorer.util.FileTypeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlinx.coroutines.ensureActive
+import java.util.PriorityQueue
 
 class FileRepository(private val context: Context) {
 
     private val ignoredDirs = setOf("Android", "LOST.DIR")
+    private val whitespaceRegex = Regex("\\s+")
 
     suspend fun getRecentFiles(limit: Int = 500): List<FileItem> =
         withContext(Dispatchers.IO) {
@@ -152,6 +155,113 @@ class FileRepository(private val context: Context) {
 
             else -> false
         }
+    }
+
+    suspend fun searchFiles(query: String, limit: Int = 500): List<FileItem> =
+        withContext(Dispatchers.IO) {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty() || limit <= 0) return@withContext emptyList()
+
+            val matcher = buildMatcher(trimmed)
+            val root = Environment.getExternalStorageDirectory()
+            val heap = PriorityQueue<FileItem>(limit, compareBy<FileItem> { it.dateModified })
+
+            fun addMatch(item: FileItem) {
+                if (heap.size < limit) {
+                    heap.add(item)
+                } else if (item.dateModified > heap.peek().dateModified) {
+                    heap.poll()
+                    heap.add(item)
+                }
+            }
+
+            val stack = ArrayDeque<File>()
+            stack.addLast(root)
+
+            while (stack.isNotEmpty()) {
+                ensureActive()
+                val dir = stack.removeLast()
+                val children = try {
+                    dir.listFiles()
+                } catch (e: SecurityException) {
+                    null
+                } ?: continue
+
+                for (child in children) {
+                    ensureActive()
+                    val name = child.name
+                    if (name.startsWith(".")) continue
+
+                    if (child.isDirectory) {
+                        if (name in ignoredDirs) continue
+
+                        if (matcher(name)) {
+                            addMatch(
+                                FileItem(
+                                    id            = child.absolutePath,
+                                    name          = name,
+                                    uri           = Uri.fromFile(child),
+                                    path          = child.absolutePath,
+                                    mimeType      = null,
+                                    size          = 0L,
+                                    dateModified  = child.lastModified() / 1000L,
+                                    fileTypeLabel = "Папка",
+                                    isDirectory   = true
+                                )
+                            )
+                        }
+                        stack.addLast(child)
+                    } else if (child.isFile) {
+                        if (matcher(name)) {
+                            val mime = getMimeType(child)
+                            addMatch(
+                                FileItem(
+                                    id            = child.absolutePath,
+                                    name          = name,
+                                    uri           = Uri.fromFile(child),
+                                    path          = child.absolutePath,
+                                    mimeType      = mime,
+                                    size          = child.length(),
+                                    dateModified  = child.lastModified() / 1000L,
+                                    fileTypeLabel = FileTypeFormatter.format(mime, name),
+                                    isDirectory   = false
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            heap.toList().sortedByDescending { it.dateModified }
+        }
+
+    private fun buildMatcher(query: String): (String) -> Boolean {
+        val hasWildcard = query.indexOf('*') >= 0 || query.indexOf('?') >= 0
+
+        if (hasWildcard) {
+            val regex = globToRegex(query)
+            return { name -> regex.matches(name) }
+        }
+
+        val tokens = query.split(whitespaceRegex).filter { it.isNotEmpty() }
+        return { name ->
+            tokens.all { token -> name.contains(token, ignoreCase = true) }
+        }
+    }
+
+    private fun globToRegex(glob: String): Regex {
+        val sb = StringBuilder("^")
+        for (c in glob) {
+            when (c) {
+                '*' -> sb.append(".*")
+                '?' -> sb.append('.')
+                '.', '\\', '+', '^', '$', '(', ')', '[', ']', '{', '}', '|' ->
+                    sb.append('\\').append(c)
+                else -> sb.append(c)
+            }
+        }
+        sb.append('$')
+        return Regex(sb.toString(), RegexOption.IGNORE_CASE)
     }
 
     private fun getMimeType(file: File): String? {

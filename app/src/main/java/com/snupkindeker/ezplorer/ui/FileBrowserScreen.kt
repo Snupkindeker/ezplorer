@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +36,8 @@ sealed class BrowserState {
 fun FileBrowserScreen(
     state: BrowserState,
     onBack: () -> Unit,
-    onOpenDirectory: (File) -> Unit
+    onOpenDirectory: (File) -> Unit,
+    onSearchClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
@@ -81,6 +83,12 @@ fun FileBrowserScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onSearchClick) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Поиск"
+                        )
+                    }
                     IconButton(onClick = { isGrid = !isGrid }) {
                         Icon(
                             imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
