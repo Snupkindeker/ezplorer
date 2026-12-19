@@ -34,9 +34,9 @@ class CategoryFiltersTest {
 
     @Test
     fun documentsFilter_other_returnsFilesOutsideStandardChips() {
-        val files = listOf(file("a.docx"), file("b.txt"), file("c.fcstd"))
-        val filtered = CategoryFilters.apply(files, "Документы", "Др...")
-        assertEquals(listOf("b.txt", "c.fcstd"), filtered.map { it.name })
+        val files = listOf(file("a.docx"), file("b.xyz"), file("c.qwerty"))
+        val filtered = CategoryFilters.apply(files, "Документы", "Другое")
+        assertEquals(listOf("b.xyz", "c.qwerty"), filtered.map { it.name })
     }
 
     @Test
