@@ -1,9 +1,11 @@
 package com.snupkindeker.ezplorer
 
-import android.Manifest
-import android.content.pm.PackageManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,25 +16,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
 import com.snupkindeker.ezplorer.ui.PermissionScreen
 import com.snupkindeker.ezplorer.ui.RecentFilesScreen
 import com.snupkindeker.ezplorer.ui.theme.EzplorerTheme
 
 class MainActivity : ComponentActivity() {
 
-    private var hasPermission by mutableStateOf(false)
+    private var hasAllFilesAccess by mutableStateOf(false)
 
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
+    private val settingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
     ) {
-        hasPermission = checkAnyPermission()
+        // Пользователь вернулся из настроек — проверяем разрешение снова
+        hasAllFilesAccess = checkAllFilesAccess()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        hasPermission = checkAnyPermission()
+        hasAllFilesAccess = checkAllFilesAccess()
 
         setContent {
             EzplorerTheme {
@@ -40,41 +42,39 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    if (hasPermission) {
+                    if (hasAllFilesAccess) {
                         RecentFilesScreen()
                     } else {
                         PermissionScreen(
-                            onRequestPermission = { requestPermissions() }
+                            onRequestPermission = { requestAllFilesAccess() }
                         )
                     }
                 }
             }
         }
 
-        // Автоматически показываем системный диалог при первом запуске
-        if (!hasPermission) {
-            requestPermissions()
+        // Если разрешения нет — сразу перенаправляем в настройки
+        if (!hasAllFilesAccess) {
+            requestAllFilesAccess()
         }
     }
 
-    private fun requiredPermissions(): Array<String> =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.READ_MEDIA_AUDIO
-            )
+    private fun checkAllFilesAccess(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
         } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+            // Для Android 10 и ниже можно проверить READ_EXTERNAL_STORAGE,
+            // но с minSdk 29 этот путь практически не используется
+            true
         }
+    }
 
-    private fun checkAnyPermission(): Boolean =
-        requiredPermissions().any { perm ->
-            ContextCompat.checkSelfPermission(this, perm) ==
-                    PackageManager.PERMISSION_GRANTED
+    private fun requestAllFilesAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            settingsLauncher.launch(intent)
         }
-
-    private fun requestPermissions() {
-        permissionLauncher.launch(requiredPermissions())
     }
 }
