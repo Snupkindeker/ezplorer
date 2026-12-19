@@ -17,7 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.snupkindeker.ezplorer.ui.PermissionScreen
-import com.snupkindeker.ezplorer.ui.RecentFilesScreen
+import com.snupkindeker.ezplorer.ui.EzplorerApp
 import com.snupkindeker.ezplorer.ui.theme.EzplorerTheme
 
 class MainActivity : ComponentActivity() {
@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     if (hasAllFilesAccess) {
-                        RecentFilesScreen()
+                        EzplorerApp()
                     } else {
                         PermissionScreen(
                             onRequestPermission = { requestAllFilesAccess() }
