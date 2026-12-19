@@ -45,7 +45,7 @@ class FileRepository(private val context: Context) {
                 if (name.startsWith(".")) continue
 
                 if (child.isDirectory) {
-                    if (name in ignoredDirs) continue
+                    // if (name in ignoredDirs) continue
                     dirs += FileItem(
                         id            = child.absolutePath,
                         name          = name,
