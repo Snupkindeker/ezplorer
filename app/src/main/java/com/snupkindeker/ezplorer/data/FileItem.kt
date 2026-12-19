@@ -3,14 +3,15 @@ package com.snupkindeker.ezplorer.data
 import android.net.Uri
 
 data class FileItem(
-    val id: String,              // абсолютный путь (уникальный ключ)
+    val id: String,
     val name: String,
     val uri: Uri,
     val path: String,
     val mimeType: String?,
     val size: Long,
-    val dateModified: Long,      // секунды с epoch
-    val fileTypeLabel: String
+    val dateModified: Long,
+    val fileTypeLabel: String,
+    val isDirectory: Boolean = false
 ) {
     val dateModifiedMillis: Long get() = dateModified * 1000L
 }

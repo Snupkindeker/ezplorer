@@ -14,6 +14,9 @@ data class FileVisual(
 object FileIconMapper {
 
     fun visualFor(file: FileItem): FileVisual {
+        if (file.isDirectory) {
+            return FileVisual(Icons.Rounded.Folder, Color(0xFFFFB300))
+        }
         val ext = file.name.substringAfterLast('.', "").lowercase()
         val mime = file.mimeType?.lowercase().orEmpty()
 
@@ -63,6 +66,7 @@ object FileIconMapper {
     }
 
     fun isImage(file: FileItem): Boolean {
+        if (file.isDirectory) return false
         val ext = file.name.substringAfterLast('.', "").lowercase()
         return file.mimeType?.startsWith("image/") == true ||
                 ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
