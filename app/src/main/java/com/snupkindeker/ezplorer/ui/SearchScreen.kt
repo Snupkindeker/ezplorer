@@ -32,9 +32,16 @@ import com.snupkindeker.ezplorer.data.FileRepository
 import kotlinx.coroutines.delay
 import java.io.File
 
+sealed class SearchScope {
+    object Everywhere : SearchScope()
+    data class Directory(val dir: File) : SearchScope()
+    data class Category(val category: String) : SearchScope()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
+    scope: SearchScope = SearchScope.Everywhere,
     onOpenDirectory: (File) -> Unit,
     onBack: (() -> Unit)? = null
 ) {
@@ -48,7 +55,14 @@ fun SearchScreen(
     var hasSearched by remember { mutableStateOf(false) }
     var isGrid by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(query) {
+    val rootPath = remember(scope) {
+        when (scope) {
+            is SearchScope.Directory -> scope.dir.absolutePath
+            else -> Environment.getExternalStorageDirectory().absolutePath
+        }
+    }
+
+    LaunchedEffect(query, scope) {
         val q = query.trim()
         if (q.isEmpty()) {
             results = emptyList()
@@ -60,14 +74,34 @@ fun SearchScreen(
         isSearching = true
         delay(300)
         hasSearched = true
-        results = repository.searchFiles(q)
+        val (rootDir, category) = when (scope) {
+            SearchScope.Everywhere -> Environment.getExternalStorageDirectory() to null
+            is SearchScope.Directory -> scope.dir to null
+            is SearchScope.Category -> Environment.getExternalStorageDirectory() to scope.category
+        }
+        results = repository.searchFiles(q, rootDir = rootDir, category = category)
         isSearching = false
+    }
+
+    val title = when (scope) {
+        SearchScope.Everywhere -> "Поиск"
+        is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
+        is SearchScope.Category -> "Поиск: ${scope.category}"
+    }
+
+    val hint = when (scope) {
+        SearchScope.Everywhere ->
+            "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt"
+        is SearchScope.Directory ->
+            "Поиск в папке «${scope.dir.name}».\nМаска: *.mp3, photo_*.jpg"
+        is SearchScope.Category ->
+            "Поиск в категории «${scope.category}».\nМаска: *.mp3"
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Поиск") },
+                title = { Text(title) },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
@@ -105,9 +139,7 @@ fun SearchScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = { Text("Имя файла или маска, например *.mp3") },
-                leadingIcon = {
-                    Icon(Icons.Rounded.Search, contentDescription = null)
-                },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
@@ -131,7 +163,7 @@ fun SearchScreen(
                 when {
                     query.isBlank() -> {
                         Text(
-                            text = "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt",
+                            text = hint,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -169,6 +201,7 @@ fun SearchScreen(
                         SearchResults(
                             results = results,
                             isGrid = isGrid,
+                            rootPath = rootPath,
                             onItemClick = { item ->
                                 if (item.isDirectory) {
                                     onOpenDirectory(File(item.path))
@@ -188,6 +221,7 @@ fun SearchScreen(
 private fun SearchResults(
     results: List<FileItem>,
     isGrid: Boolean,
+    rootPath: String,
     onItemClick: (FileItem) -> Unit
 ) {
     val rootPath = remember { Environment.getExternalStorageDirectory().absolutePath }

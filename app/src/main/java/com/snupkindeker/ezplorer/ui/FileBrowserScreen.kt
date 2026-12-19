@@ -37,7 +37,7 @@ fun FileBrowserScreen(
     state: BrowserState,
     onBack: () -> Unit,
     onOpenDirectory: (File) -> Unit,
-    onSearchClick: () -> Unit = {}
+    onSearchClick: (BrowserState) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
@@ -83,7 +83,7 @@ fun FileBrowserScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onSearchClick) {
+                    IconButton(onClick = { onSearchClick(state) }) {
                         Icon(
                             imageVector = Icons.Rounded.Search,
                             contentDescription = "Поиск"

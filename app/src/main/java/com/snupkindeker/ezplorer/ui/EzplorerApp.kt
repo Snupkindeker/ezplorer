@@ -20,7 +20,7 @@ import java.io.File
 fun EzplorerApp() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var browserState by remember { mutableStateOf<BrowserState?>(null) }
-    var searchOverlay by remember { mutableStateOf(false) }
+    var searchScope by remember { mutableStateOf<SearchScope?>(null) }
 
     val saveableStateHolder = rememberSaveableStateHolder()
     val storageRoot = remember { Environment.getExternalStorageDirectory() }
@@ -42,22 +42,23 @@ fun EzplorerApp() {
         }
     }
 
-    BackHandler(enabled = searchOverlay || browserState != null) {
-        if (searchOverlay) {
-            searchOverlay = false
+    BackHandler(enabled = searchScope != null || browserState != null) {
+        if (searchScope != null) {
+            searchScope = null
         } else {
             closeBrowserLevel()
         }
     }
 
     // Поиск, открытый поверх браузера (лупа в FileBrowserScreen)
-    if (searchOverlay) {
+    if (searchScope != null) {
         SearchScreen(
+            scope = searchScope!!,
             onOpenDirectory = { dir ->
-                searchOverlay = false
+                searchScope = null
                 browserState = BrowserState.Directory(dir)
             },
-            onBack = { searchOverlay = false }
+            onBack = { searchScope = null }
         )
         return
     }
@@ -68,7 +69,12 @@ fun EzplorerApp() {
             state = browserState!!,
             onBack = { closeBrowserLevel() },
             onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
-            onSearchClick = { searchOverlay = true }
+            onSearchClick = { current ->
+                searchScope = when (current) {
+                    is BrowserState.Directory -> SearchScope.Directory(current.dir)
+                    is BrowserState.Category -> SearchScope.Category(current.category)
+                }
+            }
         )
         return
     }
@@ -117,6 +123,7 @@ fun EzplorerApp() {
                         }
                     )
                     2 -> SearchScreen(
+                        scope = SearchScope.Everywhere,
                         onOpenDirectory = { dir ->
                             browserState = BrowserState.Directory(dir)
                         }

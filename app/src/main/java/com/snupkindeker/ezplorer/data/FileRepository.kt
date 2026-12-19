@@ -157,13 +157,19 @@ class FileRepository(private val context: Context) {
         }
     }
 
-    suspend fun searchFiles(query: String, limit: Int = 500): List<FileItem> =
+    suspend fun searchFiles(
+        query: String,
+        limit: Int = 500,
+        rootDir: File = Environment.getExternalStorageDirectory(),
+        category: String? = null
+    ): List<FileItem> =
         withContext(Dispatchers.IO) {
             val trimmed = query.trim()
             if (trimmed.isEmpty() || limit <= 0) return@withContext emptyList()
 
             val matcher = buildMatcher(trimmed)
-            val root = Environment.getExternalStorageDirectory()
+            val storageRoot = Environment.getExternalStorageDirectory()
+            val isRootSearch = rootDir.absolutePath == storageRoot.absolutePath
             val heap = PriorityQueue<FileItem>(limit, compareBy<FileItem> { it.dateModified })
 
             fun addMatch(item: FileItem) {
@@ -176,7 +182,7 @@ class FileRepository(private val context: Context) {
             }
 
             val stack = ArrayDeque<File>()
-            stack.addLast(root)
+            stack.addLast(rootDir)
 
             while (stack.isNotEmpty()) {
                 ensureActive()
@@ -193,9 +199,9 @@ class FileRepository(private val context: Context) {
                     if (name.startsWith(".")) continue
 
                     if (child.isDirectory) {
-                        if (name in ignoredDirs) continue
+                        if (isRootSearch && name in ignoredDirs) continue
 
-                        if (matcher(name)) {
+                        if (matcher(name) && category == null) {
                             addMatch(
                                 FileItem(
                                     id            = child.absolutePath,
@@ -214,19 +220,20 @@ class FileRepository(private val context: Context) {
                     } else if (child.isFile) {
                         if (matcher(name)) {
                             val mime = getMimeType(child)
-                            addMatch(
-                                FileItem(
-                                    id            = child.absolutePath,
-                                    name          = name,
-                                    uri           = Uri.fromFile(child),
-                                    path          = child.absolutePath,
-                                    mimeType      = mime,
-                                    size          = child.length(),
-                                    dateModified  = child.lastModified() / 1000L,
-                                    fileTypeLabel = FileTypeFormatter.format(mime, name),
-                                    isDirectory   = false
-                                )
+                            val item = FileItem(
+                                id            = child.absolutePath,
+                                name          = name,
+                                uri           = Uri.fromFile(child),
+                                path          = child.absolutePath,
+                                mimeType      = mime,
+                                size          = child.length(),
+                                dateModified  = child.lastModified() / 1000L,
+                                fileTypeLabel = FileTypeFormatter.format(mime, name),
+                                isDirectory   = false
                             )
+                            if (category == null || matchesCategory(item, category)) {
+                                addMatch(item)
+                            }
                         }
                     }
                 }
