@@ -1,12 +1,15 @@
 package com.snupkindeker.ezplorer.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
@@ -40,6 +43,7 @@ fun FileBrowserScreen(
     var files by remember(state) { mutableStateOf<List<FileItem>>(emptyList()) }
     var isLoading by remember(state) { mutableStateOf(true) }
     var isGrid by rememberSaveable { mutableStateOf(false) }
+    var selectedFilter by remember(state) { mutableStateOf("Все") }
 
     val title = when (state) {
         is BrowserState.Directory -> titleForDirectory(state.dir)
@@ -48,11 +52,20 @@ fun FileBrowserScreen(
 
     LaunchedEffect(state) {
         isLoading = true
+        selectedFilter = "Все"
         files = when (state) {
             is BrowserState.Directory -> repository.listDirectory(state.dir)
             is BrowserState.Category -> repository.getCategoryFiles(state.category)
         }
         isLoading = false
+    }
+
+    val filteredFiles = remember(files, selectedFilter, state) {
+        if (state is BrowserState.Category) {
+            CategoryFilters.apply(files, state.category, selectedFilter)
+        } else {
+            files
+        }
     }
 
     Scaffold(
@@ -82,42 +95,90 @@ fun FileBrowserScreen(
             )
         }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            when {
-                isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-
-                files.isEmpty() -> Text(
-                    text = if (state is BrowserState.Directory) "Папка пуста"
-                    else "Файлы не найдены",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.Center)
+            if (state is BrowserState.Category) {
+                CategoryFilterRow(
+                    filters = CategoryFilters.filtersFor(state.category),
+                    selectedFilter = selectedFilter,
+                    onFilterSelected = { selectedFilter = it }
                 )
+            }
 
-                state is BrowserState.Directory -> {
-                    DirectoryContent(
-                        files = files,
-                        isGrid = isGrid,
-                        onItemClick = { item ->
-                            if (item.isDirectory) {
-                                onOpenDirectory(File(item.path))
-                            } else {
-                                // TODO: открытие файла
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when {
+                    isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+
+                    filteredFiles.isEmpty() -> Text(
+                        text = when {
+                            state is BrowserState.Directory -> "Папка пуста"
+                            selectedFilter != "Все" -> "Файлов этого типа нет"
+                            else -> "Файлы не найдены"
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+
+                    state is BrowserState.Directory -> {
+                        DirectoryContent(
+                            files = filteredFiles,
+                            isGrid = isGrid,
+                            onItemClick = { item ->
+                                if (item.isDirectory) {
+                                    onOpenDirectory(File(item.path))
+                                } else {
+                                    // TODO: открытие файла
+                                }
                             }
-                        }
-                    )
-                }
+                        )
+                    }
 
-                state is BrowserState.Category -> {
-                    CategoryContent(
-                        files = files,
-                        isGrid = isGrid
-                    )
+                    state is BrowserState.Category -> {
+                        CategoryContent(
+                            files = filteredFiles,
+                            isGrid = isGrid
+                        )
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryFilterRow(
+    filters: List<String>,
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        items(filters, key = { it }) { filter ->
+            val selected = filter == selectedFilter
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable { onFilterSelected(filter) }
+            ) {
+                Text(
+                    text = filter,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
         }
     }
