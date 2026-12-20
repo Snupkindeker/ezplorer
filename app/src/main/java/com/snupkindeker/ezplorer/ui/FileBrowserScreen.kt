@@ -1,5 +1,6 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.launch
 import java.io.File
@@ -119,6 +121,10 @@ fun FileBrowserScreen(
         onRefresh = { refreshTrigger++ }
     )
 
+    val archiveItems = remember(selectedItems) {
+        selectedItems.filter { ArchiveManager.isArchive(it) }
+    }
+
     Scaffold(
         topBar = {
             if (selectedIds.isNotEmpty()) {
@@ -160,8 +166,10 @@ fun FileBrowserScreen(
                     onRename = { actions.rename(selectedItems) },
                     onOpenWith = { actions.openWith(selectedItems) },
                     onDetails = { actions.details(selectedItems) },
-                    onExtract = { actions.extractArchive(selectedItems) },
-                    onAddToArchive = { actions.addToArchive(selectedItems) }
+                    onExtract = { actions.extractArchives(selectedItems) },
+                    onAddToArchive = { actions.addToArchive(selectedItems) },
+                    showArchiveActions = selectedItems.isNotEmpty(),
+                    showExtractAction = archiveItems.isNotEmpty()
                 )
             }
         }
@@ -386,7 +394,7 @@ private fun CategoryContent(
 }
 
 private fun titleForDirectory(dir: File): String {
-    val root = android.os.Environment.getExternalStorageDirectory()
+    val root = Environment.getExternalStorageDirectory()
     return when (dir.absolutePath) {
         root.absolutePath -> "Хранилище"
         File(root, "Downloads").absolutePath -> "Загрузки"

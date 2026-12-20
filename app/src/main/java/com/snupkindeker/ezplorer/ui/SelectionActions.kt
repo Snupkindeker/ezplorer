@@ -19,6 +19,18 @@ sealed class PendingFileOperation {
     data class Copy(val items: List<FileItem>) : PendingFileOperation()
 }
 
+data class CreateArchiveRequest(
+    val items: List<FileItem>,
+    val parentDir: File
+)
+
+data class ExtractRequest(
+    val archives: List<FileItem>,
+    val destination: File? = null,
+    val password: String? = null,
+    val wrongPassword: Boolean = false
+)
+
 @Stable
 class SelectionActionController(
     private val repository: FileRepository,
@@ -35,19 +47,11 @@ class SelectionActionController(
         private set
     var createArchiveRequest by mutableStateOf<CreateArchiveRequest?>(null)
         private set
+    var extractRequest by mutableStateOf<ExtractRequest?>(null)
+        private set
 
-    data class CreateArchiveRequest(
-        val items: List<FileItem>,
-        val parentDir: File
-    )
-
-    fun move(items: List<FileItem>) {
-        pendingOperation = PendingFileOperation.Move(items)
-    }
-
-    fun copyTo(items: List<FileItem>) {
-        pendingOperation = PendingFileOperation.Copy(items)
-    }
+    fun move(items: List<FileItem>) { pendingOperation = PendingFileOperation.Move(items) }
+    fun copyTo(items: List<FileItem>) { pendingOperation = PendingFileOperation.Copy(items) }
 
     fun copyPath(items: List<FileItem>) {
         copyPathsToClipboard(context, items)
@@ -56,34 +60,44 @@ class SelectionActionController(
 
     fun rename(items: List<FileItem>) {
         val item = items.singleOrNull()
-        if (item == null) {
-            Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
-        } else {
-            renameTarget = item
-        }
+        if (item == null) Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
+        else renameTarget = item
     }
 
     fun openWith(items: List<FileItem>) {
         val item = items.singleOrNull()
         if (item == null) {
             Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
-        } else {
-            FileOpener.openFileWithChooser(context, item)
+            return
         }
+        FileOpener.openFileWithChooser(context, item)
     }
 
     fun details(items: List<FileItem>) {
         val item = items.singleOrNull()
-        if (item == null) {
-            Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
-        } else {
-            detailsTarget = item
+        if (item == null) Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
+        else detailsTarget = item
+    }
+
+    fun addToArchive(items: List<FileItem>) {
+        val parent = File(items.first().path).parentFile ?: return
+        createArchiveRequest = CreateArchiveRequest(items, parent)
+    }
+
+    fun extractArchives(items: List<FileItem>) {
+        val archives = items.filter { ArchiveManager.isArchive(it) }
+        if (archives.isEmpty()) {
+            Toast.makeText(context, "Среди выбранного нет архивов", Toast.LENGTH_SHORT).show()
+            return
         }
+        extractRequest = ExtractRequest(archives = archives)
     }
 
     fun dismissPending() { pendingOperation = null }
     fun dismissRename() { renameTarget = null }
     fun dismissDetails() { detailsTarget = null }
+    fun dismissCreateArchive() { createArchiveRequest = null }
+    fun dismissExtract() { extractRequest = null }
 
     fun confirmRename(newName: String) {
         val target = renameTarget ?: return
@@ -117,23 +131,22 @@ class SelectionActionController(
         }
     }
 
-    fun addToArchive(items: List<FileItem>) {
-        val dir = File(items.first().path).parentFile ?: return
-        createArchiveRequest = CreateArchiveRequest(items, dir)
-    }
-
-    fun dismissCreateArchive() { createArchiveRequest = null }
-
     fun confirmCreateArchive(name: String, format: CreateArchiveFormat, password: String?) {
         val req = createArchiveRequest ?: return
         createArchiveRequest = null
         clearSelection()
         scope.launch {
-            val dest = File(req.parentDir, "$name.${format.extension}")
+            val cleanName = if (name.endsWith(".${format.extension}", ignoreCase = true)) name
+            else "$name.${format.extension}"
+            val dest = File(req.parentDir, cleanName)
             val sources = req.items.map { File(it.path) }
             val result = ArchiveManager.createArchive(sources, dest, format, password)
             if (result.isFailure) {
-                Toast.makeText(context, result.exceptionOrNull()?.message ?: "Ошибка", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    result.exceptionOrNull()?.message ?: "Ошибка создания архива",
+                    Toast.LENGTH_LONG
+                ).show()
             } else {
                 Toast.makeText(context, "Архив создан", Toast.LENGTH_SHORT).show()
             }
@@ -141,33 +154,65 @@ class SelectionActionController(
         }
     }
 
-    fun extractArchive(items: List<FileItem>) {
-        val item = items.singleOrNull()
-        if (item == null || !ArchiveManager.isArchive(item)) {
-            Toast.makeText(context, "Выберите один архив", Toast.LENGTH_SHORT).show()
-            return
-        }
-        // Открыть FolderPickerDialog для извлечения
-        extractTarget = item
+    fun confirmExtractFolder(dest: File) {
+        val req = extractRequest ?: return
+        extractRequest = req.copy(destination = dest)
     }
 
-    var extractTarget by mutableStateOf<FileItem?>(null)
-        private set
+    fun confirmExtractWithPassword(pwd: String) {
+        val req = extractRequest ?: return
+        extractRequest = req.copy(password = pwd, wrongPassword = false)
+        runExtraction()
+    }
 
-    fun dismissExtract() { extractTarget = null }
-
-    fun confirmExtract(dest: File) {
-        val item = extractTarget ?: return
-        extractTarget = null
+    fun runExtraction() {
+        val req = extractRequest ?: return
+        val dest = req.destination ?: return
+        extractRequest = null
         clearSelection()
         scope.launch {
-            val result = ArchiveManager.extractArchive(File(item.path), dest, null)
-            if (result.isFailure) {
-                Toast.makeText(context, result.exceptionOrNull()?.message ?: "Ошибка", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, "Извлечено", Toast.LENGTH_SHORT).show()
+            var failed = 0
+            var passwordError = false
+            var lastError: String? = null
+
+            req.archives.forEach { item ->
+                val baseDest = if (req.archives.size == 1) dest
+                else File(dest, item.name.substringBeforeLast('.')).apply { mkdirs() }
+
+                val result = ArchiveManager.extractArchive(
+                    File(item.path),
+                    baseDest,
+                    req.password
+                )
+                if (result.isFailure) {
+                    val msg = result.exceptionOrNull()?.message.orEmpty()
+                    if (msg.contains("пароль", true) ||
+                        msg.contains("password", true) ||
+                        msg.contains("encrypted", true) ||
+                        msg.contains("шифр", true)
+                    ) {
+                        passwordError = true
+                    } else {
+                        failed++
+                        lastError = msg
+                    }
+                }
             }
-            onRefresh()
+
+            if (passwordError) {
+                extractRequest = req.copy(destination = dest, wrongPassword = req.password != null)
+            } else {
+                if (failed > 0) {
+                    Toast.makeText(
+                        context,
+                        lastError ?: "Не удалось извлечь: $failed",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    Toast.makeText(context, "Извлечено", Toast.LENGTH_SHORT).show()
+                }
+                onRefresh()
+            }
         }
     }
 }
@@ -204,6 +249,7 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
             onFolderSelected = controller::confirmPendingFolder
         )
     }
+
     controller.renameTarget?.let { target ->
         RenameDialog(
             file = target,
@@ -211,12 +257,16 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
             onConfirm = controller::confirmRename
         )
     }
+
     controller.detailsTarget?.let { file ->
         FileDetailsDialog(file = file, onDismiss = controller::dismissDetails)
     }
+
     controller.createArchiveRequest?.let { req ->
-        val defaultName = if (req.items.size == 1) req.items.first().name.substringBeforeLast('.')
+        val defaultName = if (req.items.size == 1)
+            req.items.first().name.substringBeforeLast('.', req.items.first().name)
         else "archive"
+
         CreateArchiveDialog(
             defaultName = defaultName,
             onDismiss = controller::dismissCreateArchive,
@@ -224,12 +274,24 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
         )
     }
 
-    controller.extractTarget?.let { item ->
-        FolderPickerDialog(
-            title = "Извлечь в...",
-            confirmLabel = "Извлечь",
-            onDismiss = controller::dismissExtract,
-            onFolderSelected = controller::confirmExtract
-        )
+    controller.extractRequest?.let { req ->
+        if (req.destination == null) {
+            FolderPickerDialog(
+                title = "Извлечь в...",
+                confirmLabel = "Извлечь",
+                onDismiss = controller::dismissExtract,
+                onFolderSelected = controller::confirmExtractFolder
+            )
+        } else if (req.password == null || req.wrongPassword) {
+            ArchivePasswordDialog(
+                wrong = req.wrongPassword,
+                onDismiss = controller::dismissExtract,
+                onConfirm = controller::confirmExtractWithPassword
+            )
+        } else {
+            LaunchedEffect(req.destination, req.password) {
+                controller.runExtraction()
+            }
+        }
     }
 }

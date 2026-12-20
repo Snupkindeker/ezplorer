@@ -23,6 +23,9 @@ fun CreateArchiveDialog(
     var password by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
 
+    val passwordSupported = format == CreateArchiveFormat.ZIP ||
+            format == CreateArchiveFormat.SEVEN_ZIP
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Добавить в архив") },
@@ -48,6 +51,9 @@ fun CreateArchiveDialog(
                                 text = { Text(f.label) },
                                 onClick = {
                                     format = f
+                                    if (f != CreateArchiveFormat.ZIP &&
+                                        f != CreateArchiveFormat.SEVEN_ZIP
+                                    ) usePassword = false
                                     expanded = false
                                 }
                             )
@@ -58,11 +64,14 @@ fun CreateArchiveDialog(
                     Checkbox(
                         checked = usePassword,
                         onCheckedChange = { usePassword = it },
-                        enabled = format == CreateArchiveFormat.ZIP || format == CreateArchiveFormat.SEVEN_ZIP
+                        enabled = passwordSupported
                     )
-                    Text("Задать пароль")
+                    Text(
+                        text = if (passwordSupported) "Задать пароль"
+                        else "Пароль поддерживается только для ZIP и 7z"
+                    )
                 }
-                if (usePassword) {
+                if (usePassword && passwordSupported) {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -80,11 +89,15 @@ fun CreateArchiveDialog(
                 onClick = {
                     val finalName = name.trim()
                     if (finalName.isNotEmpty()) {
-                        onConfirm(finalName, format, if (usePassword) password else null)
+                        onConfirm(
+                            finalName,
+                            format,
+                            if (usePassword && passwordSupported) password else null
+                        )
                     }
                 },
                 enabled = name.trim().isNotEmpty() &&
-                        (!usePassword || password.isNotEmpty() || format !in listOf(CreateArchiveFormat.ZIP, CreateArchiveFormat.SEVEN_ZIP))
+                        (!usePassword || !passwordSupported || password.isNotEmpty())
             ) { Text("Создать") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }

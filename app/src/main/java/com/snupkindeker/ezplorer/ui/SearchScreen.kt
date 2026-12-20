@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -136,6 +137,10 @@ fun SearchScreen(
         onRefresh = { refreshTrigger++ }
     )
 
+    val archiveItems = remember(selectedItems) {
+        selectedItems.filter { ArchiveManager.isArchive(it) }
+    }
+
     val title = when (scope) {
         SearchScope.Everywhere -> "Поиск"
         is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
@@ -188,8 +193,10 @@ fun SearchScreen(
                     onRename = { actions.rename(selectedItems) },
                     onOpenWith = { actions.openWith(selectedItems) },
                     onDetails = { actions.details(selectedItems) },
-                    onExtract = { actions.extractArchive(selectedItems) },
-                    onAddToArchive = { actions.addToArchive(selectedItems) }
+                    onExtract = { actions.extractArchives(selectedItems) },
+                    onAddToArchive = { actions.addToArchive(selectedItems) },
+                    showArchiveActions = selectedItems.isNotEmpty(),
+                    showExtractAction = archiveItems.isNotEmpty()
                 )
             }
         }

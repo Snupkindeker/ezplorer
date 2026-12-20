@@ -176,4 +176,22 @@ object FileOpener {
             Toast.makeText(context, "Нет приложений для открытия файла", Toast.LENGTH_SHORT).show()
         }
     }
+
+    fun hasDefaultArchiveViewer(context: Context, file: FileItem): Boolean {
+        val actual = File(file.path)
+        if (!actual.exists()) return false
+        val ext = actual.extension.lowercase()
+        val mime = file.mimeType
+            ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+            ?: "*/*"
+        val uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", actual)
+        } catch (_: Exception) { return false }
+
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mime)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return intent.resolveActivity(context.packageManager) != null
+    }
 }

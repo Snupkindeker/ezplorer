@@ -41,8 +41,10 @@ fun SelectionActionBar(
     onRename: () -> Unit,
     onOpenWith: () -> Unit,
     onDetails: () -> Unit,
-    onExtract: () -> Unit,
-    onAddToArchive: () -> Unit
+    onExtract: () -> Unit = {},
+    onAddToArchive: () -> Unit = {},
+    showArchiveActions: Boolean = false,
+    showExtractAction: Boolean = false
 ) {
     var showMore by remember { mutableStateOf(false) }
 
@@ -110,6 +112,19 @@ fun SelectionActionBar(
                         text = { Text("Сведения") },
                         onClick = { showMore = false; onDetails() }
                     )
+
+                    if (showExtractAction) {
+                        DropdownMenuItem(
+                            text = { Text("Извлечь в...") },
+                            onClick = { showMore = false; onExtract() }
+                        )
+                    }
+                    if (showArchiveActions) {
+                        DropdownMenuItem(
+                            text = { Text("Добавить в архив") },
+                            onClick = { showMore = false; onAddToArchive() }
+                        )
+                    }
                 }
             }
         }
@@ -136,11 +151,7 @@ private fun SelectionActionButton(
 }
 
 @Composable
-fun DeleteConfirmDialog(
-    count: Int,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
+fun DeleteConfirmDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Удалить?") },

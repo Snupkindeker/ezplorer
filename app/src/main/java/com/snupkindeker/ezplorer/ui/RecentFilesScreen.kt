@@ -129,7 +129,7 @@ fun RecentFilesScreen(
                     onRename = { actions.rename(selectedItems) },
                     onOpenWith = { actions.openWith(selectedItems) },
                     onDetails = { actions.details(selectedItems) },
-                    onExtract = { actions.extractArchive(selectedItems) },
+                    onExtract = { actions.extractArchives(selectedItems) },
                     onAddToArchive = { actions.addToArchive(selectedItems) }
                 )
             }
