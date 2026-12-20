@@ -130,6 +130,12 @@ fun SearchScreen(
 
     BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
 
+    val actions = rememberSelectionActionController(
+        repository = repository,
+        clearSelection = { clearSelection() },
+        onRefresh = { refreshTrigger++ }
+    )
+
     val title = when (scope) {
         SearchScope.Everywhere -> "Поиск"
         is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
@@ -175,9 +181,13 @@ fun SearchScreen(
             if (selectedIds.isNotEmpty()) {
                 SelectionActionBar(
                     onShare = { FileOpener.shareFiles(context, selectedItems) },
-                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onMove = { actions.move(selectedItems) },
                     onDelete = { showDeleteDialog = true },
-                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                    onCopyPath = { actions.copyPath(selectedItems) },
+                    onCopyTo = { actions.copyTo(selectedItems) },
+                    onRename = { actions.rename(selectedItems) },
+                    onOpenWith = { actions.openWith(selectedItems) },
+                    onDetails = { actions.details(selectedItems) }
                 )
             }
         }
@@ -294,4 +304,5 @@ fun SearchScreen(
             onDismiss = { showDeleteDialog = false }
         )
     }
+    SelectionActionDialogs(actions)
 }

@@ -39,7 +39,9 @@ fun RecentFilesScreen(
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    var refreshTrigger by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit, refreshTrigger) {
         files = repository.getRecentFiles()
         isLoading = false
     }
@@ -83,6 +85,12 @@ fun RecentFilesScreen(
 
     BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
 
+    val actions = rememberSelectionActionController(
+        repository = repository,
+        clearSelection = { clearSelection() },
+        onRefresh = { refreshTrigger++ }
+    )
+
     val grouped = remember(files) { groupByDate(files) }
 
     Scaffold(
@@ -114,9 +122,13 @@ fun RecentFilesScreen(
             if (selectedIds.isNotEmpty()) {
                 SelectionActionBar(
                     onShare = { FileOpener.shareFiles(context, selectedItems) },
-                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onMove = { actions.move(selectedItems) },
                     onDelete = { showDeleteDialog = true },
-                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                    onCopyPath = { actions.copyPath(selectedItems) },
+                    onCopyTo = { actions.copyTo(selectedItems) },
+                    onRename = { actions.rename(selectedItems) },
+                    onOpenWith = { actions.openWith(selectedItems) },
+                    onDetails = { actions.details(selectedItems) }
                 )
             }
         }
@@ -183,4 +195,5 @@ fun RecentFilesScreen(
             onDismiss = { showDeleteDialog = false }
         )
     }
+    SelectionActionDialogs(actions)
 }

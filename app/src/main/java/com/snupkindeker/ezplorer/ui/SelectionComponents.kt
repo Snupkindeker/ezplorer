@@ -9,7 +9,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -17,10 +17,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectionTopBar(
-    count: Int,
-    onClose: () -> Unit
-) {
+fun SelectionTopBar(count: Int, onClose: () -> Unit) {
     TopAppBar(
         title = { Text("$count выбрано") },
         navigationIcon = {
@@ -39,8 +36,14 @@ fun SelectionActionBar(
     onShare: () -> Unit,
     onMove: () -> Unit,
     onDelete: () -> Unit,
-    onMore: () -> Unit
+    onCopyPath: () -> Unit,
+    onCopyTo: () -> Unit,
+    onRename: () -> Unit,
+    onOpenWith: () -> Unit,
+    onDetails: () -> Unit
 ) {
+    var showMore by remember { mutableStateOf(false) }
+
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         tonalElevation = 3.dp
@@ -53,23 +56,73 @@ fun SelectionActionBar(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SelectionActionButton(Icons.Rounded.IosShare, "Отправить", onShare)
-            SelectionActionButton(Icons.AutoMirrored.Rounded.DriveFileMove, "Переместить", onMove)
-            SelectionActionButton(Icons.Rounded.Delete, "Удалить", onDelete)
-            SelectionActionButton(Icons.Rounded.MoreVert, "Ещё", onMore)
+            SelectionActionButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.IosShare,
+                label = "Отправить",
+                onClick = onShare
+            )
+            SelectionActionButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.AutoMirrored.Rounded.DriveFileMove,
+                label = "Переместить",
+                onClick = onMove
+            )
+            SelectionActionButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.Delete,
+                label = "Удалить",
+                onClick = onDelete
+            )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                SelectionActionButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = Icons.Rounded.MoreVert,
+                    label = "Ещё",
+                    onClick = { showMore = true }
+                )
+                DropdownMenu(
+                    expanded = showMore,
+                    onDismissRequest = { showMore = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Копировать в буфер обмена") },
+                        onClick = { showMore = false; onCopyPath() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Копировать в...") },
+                        onClick = { showMore = false; onCopyTo() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Переименовать") },
+                        onClick = { showMore = false; onRename() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Открыть в другом приложении") },
+                        onClick = { showMore = false; onOpenWith() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Сведения") },
+                        onClick = { showMore = false; onDetails() }
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun RowScope.SelectionActionButton(
+private fun SelectionActionButton(
+    modifier: Modifier = Modifier,
     icon: ImageVector,
     label: String,
     onClick: () -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally

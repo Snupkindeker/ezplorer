@@ -113,6 +113,12 @@ fun FileBrowserScreen(
 
     BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
 
+    val actions = rememberSelectionActionController(
+        repository = repository,
+        clearSelection = { clearSelection() },
+        onRefresh = { refreshTrigger++ }
+    )
+
     Scaffold(
         topBar = {
             if (selectedIds.isNotEmpty()) {
@@ -147,9 +153,13 @@ fun FileBrowserScreen(
             if (selectedIds.isNotEmpty()) {
                 SelectionActionBar(
                     onShare = { FileOpener.shareFiles(context, selectedItems) },
-                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onMove = { actions.move(selectedItems) },
                     onDelete = { showDeleteDialog = true },
-                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                    onCopyPath = { actions.copyPath(selectedItems) },
+                    onCopyTo = { actions.copyTo(selectedItems) },
+                    onRename = { actions.rename(selectedItems) },
+                    onOpenWith = { actions.openWith(selectedItems) },
+                    onDetails = { actions.details(selectedItems) }
                 )
             }
         }
@@ -217,6 +227,7 @@ fun FileBrowserScreen(
             onDismiss = { showDeleteDialog = false }
         )
     }
+    SelectionActionDialogs(actions)
 }
 
 @Composable

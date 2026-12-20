@@ -251,6 +251,157 @@ class FileRepository(private val context: Context) {
         val failedNames: List<String>
     )
 
+    data class OperationResult(
+        val success: Int,
+        val failed: Int,
+        val failedNames: List<String>
+    )
+
+    suspend fun moveFiles(files: List<FileItem>, destinationDir: File): OperationResult =
+        withContext(Dispatchers.IO) {
+            if (!destinationDir.exists() || !destinationDir.isDirectory) {
+                return@withContext OperationResult(0, files.size, files.map { it.name })
+            }
+            var success = 0
+            var failed = 0
+            val failedNames = mutableListOf<String>()
+
+            files.forEach { item ->
+                val source = File(item.path)
+                if (!source.exists()) {
+                    failed++
+                    failedNames.add(item.name)
+                    return@forEach
+                }
+                // Нельзя переместить папку внутрь самой себя
+                if (source.isDirectory &&
+                    (destinationDir.absolutePath == source.absolutePath ||
+                            destinationDir.absolutePath.startsWith(source.absolutePath + File.separator))
+                ) {
+                    failed++
+                    failedNames.add(item.name)
+                    return@forEach
+                }
+                // Перемещение в ту же папку — no-op
+                if (source.parentFile?.absolutePath == destinationDir.absolutePath) {
+                    success++
+                    return@forEach
+                }
+
+                val target = uniqueTarget(destinationDir, source.name)
+                val ok = try {
+                    if (source.renameTo(target)) {
+                        true
+                    } else {
+                        if (copyRecursive(source, target)) {
+                            if (source.isDirectory) source.deleteRecursively() else source.delete()
+                        } else false
+                    }
+                } catch (e: Exception) {
+                    false
+                }
+
+                if (ok) success++ else {
+                    failed++
+                    failedNames.add(item.name)
+                }
+            }
+            OperationResult(success, failed, failedNames)
+        }
+
+    suspend fun copyFiles(files: List<FileItem>, destinationDir: File): OperationResult =
+        withContext(Dispatchers.IO) {
+            if (!destinationDir.exists() || !destinationDir.isDirectory) {
+                return@withContext OperationResult(0, files.size, files.map { it.name })
+            }
+            var success = 0
+            var failed = 0
+            val failedNames = mutableListOf<String>()
+
+            files.forEach { item ->
+                val source = File(item.path)
+                if (!source.exists()) {
+                    failed++
+                    failedNames.add(item.name)
+                    return@forEach
+                }
+                if (source.isDirectory &&
+                    (destinationDir.absolutePath == source.absolutePath ||
+                            destinationDir.absolutePath.startsWith(source.absolutePath + File.separator))
+                ) {
+                    failed++
+                    failedNames.add(item.name)
+                    return@forEach
+                }
+
+                val target = uniqueTarget(destinationDir, source.name)
+                val ok = try {
+                    copyRecursive(source, target)
+                } catch (e: Exception) {
+                    false
+                }
+
+                if (ok) success++ else {
+                    failed++
+                    failedNames.add(item.name)
+                }
+            }
+            OperationResult(success, failed, failedNames)
+        }
+
+    suspend fun renameFile(file: FileItem, newName: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val trimmed = newName.trim()
+            if (trimmed.isEmpty() || trimmed.contains('/') || trimmed.contains('\\')) return@withContext false
+
+            val source = File(file.path)
+            val parent = source.parentFile ?: return@withContext false
+            val target = File(parent, trimmed)
+
+            if (target.absolutePath == source.absolutePath) return@withContext true
+            if (target.exists()) return@withContext false
+
+            try {
+                source.renameTo(target)
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+    private fun uniqueTarget(dir: File, name: String): File {
+        var candidate = File(dir, name)
+        if (!candidate.exists()) return candidate
+
+        val hasExt = name.contains('.')
+        val base = if (hasExt) name.substringBeforeLast('.') else name
+        val ext = if (hasExt) "." + name.substringAfterLast('.') else ""
+        var index = 1
+        while (true) {
+            candidate = File(dir, "$base ($index)$ext")
+            if (!candidate.exists()) return candidate
+            index++
+        }
+    }
+
+    private fun copyRecursive(source: File, target: File): Boolean {
+        return try {
+            if (source.isDirectory) {
+                if (!target.exists() && !target.mkdirs()) return false
+                val children = source.listFiles() ?: return true
+                for (child in children) {
+                    val childTarget = File(target, child.name)
+                    if (!copyRecursive(child, childTarget)) return false
+                }
+                true
+            } else {
+                source.copyTo(target, overwrite = false)
+                true
+            }
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     suspend fun deleteFiles(files: List<FileItem>): DeleteResult = withContext(Dispatchers.IO) {
         var deleted = 0
         var failed = 0

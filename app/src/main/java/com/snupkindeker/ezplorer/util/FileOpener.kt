@@ -137,4 +137,43 @@ object FileOpener {
             Toast.makeText(context, "Не удалось открыть меню «Поделиться»", Toast.LENGTH_SHORT).show()
         }
     }
+
+    fun openFileWithChooser(context: Context, file: FileItem) {
+        if (file.isDirectory) return
+
+        val actualFile = File(file.path)
+        if (!actualFile.exists()) {
+            Toast.makeText(context, "Файл не найден", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val ext = actualFile.extension.lowercase()
+        val mimeType = resolveMimeType(file, ext)
+
+        val uri: Uri = try {
+            FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                actualFile
+            )
+        } catch (e: IllegalArgumentException) {
+            Toast.makeText(context, "Не удалось получить доступ к файлу", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val chooser = Intent.createChooser(viewIntent, "Открыть в приложении").apply {
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+        try {
+            context.startActivity(chooser)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Нет приложений для открытия файла", Toast.LENGTH_SHORT).show()
+        }
+    }
 }
