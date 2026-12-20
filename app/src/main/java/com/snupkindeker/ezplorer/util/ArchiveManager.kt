@@ -374,6 +374,7 @@ object ArchiveManager {
         }
         TarArchiveOutputStream(compressed).use { tos ->
             sources.forEach { addToTar(tos, it, "") }
+            tos.finish()
         }
     }
 

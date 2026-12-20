@@ -76,7 +76,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("io.coil-kt:coil-compose:2.7.0")
     // ZIP, TAR, TAR.GZ, TAR.XZ
-    implementation("org.apache.commons:commons-compress:1.26.0")
+    implementation("org.apache.commons:commons-compress:1.28.0")
     // RAR (чтение, включая пароли)
     implementation("com.github.junrar:junrar:7.5.5")
     // 7z (чтение/создание) и RAR (резерв)

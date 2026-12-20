@@ -51,6 +51,26 @@ fun EzplorerApp() {
         }
     }
 
+    fun openFileSmart(file: FileItem) {
+        if (ArchiveManager.isArchive(file)) {
+            if (FileOpener.hasDefaultArchiveViewer(context, file)) {
+                openFileSmart(file)
+            } else {
+                archiveToView = file
+            }
+        } else {
+            openFileSmart(file)
+        }
+    }
+
+    if (archiveToView != null) {
+        ArchiveViewerScreen(
+            archiveFile = archiveToView!!,
+            onBack = { archiveToView = null }
+        )
+        return
+    }
+
     BackHandler(enabled = searchScope != null || browserState != null) {
         if (searchScope != null) searchScope = null else closeBrowserLevel()
     }
@@ -69,12 +89,12 @@ fun EzplorerApp() {
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     if (intent.resolveActivity(context.packageManager) != null) {
-                        FileOpener.openFile(context, file) // откроется системным приложением
+                        openFileSmart(file) // откроется системным приложением
                     } else {
                         archiveToView = file // открыть ArchiveViewerScreen
                     }
                 } else {
-                    FileOpener.openFile(context, file)
+                    openFileSmart(file)
                 }
             },
             onBack = { searchScope = null }
@@ -94,12 +114,12 @@ fun EzplorerApp() {
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     if (intent.resolveActivity(context.packageManager) != null) {
-                        FileOpener.openFile(context, file) // откроется системным приложением
+                        openFileSmart(file) // откроется системным приложением
                     } else {
                         archiveToView = file // открыть ArchiveViewerScreen
                     }
                 } else {
-                    FileOpener.openFile(context, file)
+                    openFileSmart(file)
                 }
             },
             onSearchClick = { current ->
@@ -146,7 +166,7 @@ fun EzplorerApp() {
             saveableStateHolder.SaveableStateProvider(selectedTab) {
                 when (selectedTab) {
                     0 -> RecentFilesScreen(
-                        onOpenFile = { file -> FileOpener.openFile(context, file) },
+                        onOpenFile = { file -> openFileSmart(file) },
                         onSelectionModeChange = { tabSelectionActive = it }
                     )
                     1 -> OverviewScreen(
@@ -164,12 +184,12 @@ fun EzplorerApp() {
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 if (intent.resolveActivity(context.packageManager) != null) {
-                                    FileOpener.openFile(context, file) // откроется системным приложением
+                                    openFileSmart(file) // откроется системным приложением
                                 } else {
                                     archiveToView = file // открыть ArchiveViewerScreen
                                 }
                             } else {
-                                FileOpener.openFile(context, file)
+                                openFileSmart(file)
                             }
                         },
                         onSelectionModeChange = { tabSelectionActive = it }
