@@ -14,10 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.snupkindeker.ezplorer.util.FileOpener
 import java.io.File
 
 @Composable
 fun EzplorerApp() {
+    val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var browserState by remember { mutableStateOf<BrowserState?>(null) }
     var searchScope by remember { mutableStateOf<SearchScope?>(null) }
@@ -50,7 +53,6 @@ fun EzplorerApp() {
         }
     }
 
-    // Поиск, открытый поверх браузера (лупа в FileBrowserScreen)
     if (searchScope != null) {
         SearchScreen(
             scope = searchScope!!,
@@ -58,17 +60,18 @@ fun EzplorerApp() {
                 searchScope = null
                 browserState = BrowserState.Directory(dir)
             },
+            onOpenFile = { file -> FileOpener.openFile(context, file) },
             onBack = { searchScope = null }
         )
         return
     }
 
-    // Браузер папок / категорий
     if (browserState != null) {
         FileBrowserScreen(
             state = browserState!!,
             onBack = { closeBrowserLevel() },
             onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
+            onOpenFile = { file -> FileOpener.openFile(context, file) },
             onSearchClick = { current ->
                 searchScope = when (current) {
                     is BrowserState.Directory -> SearchScope.Directory(current.dir)
@@ -110,7 +113,9 @@ fun EzplorerApp() {
         ) {
             saveableStateHolder.SaveableStateProvider(selectedTab) {
                 when (selectedTab) {
-                    0 -> RecentFilesScreen()
+                    0 -> RecentFilesScreen(
+                        onOpenFile = { file -> FileOpener.openFile(context, file) }
+                    )
                     1 -> OverviewScreen(
                         onCategoryClick = { category ->
                             browserState = BrowserState.Category(category)
@@ -126,7 +131,8 @@ fun EzplorerApp() {
                         scope = SearchScope.Everywhere,
                         onOpenDirectory = { dir ->
                             browserState = BrowserState.Directory(dir)
-                        }
+                        },
+                        onOpenFile = { file -> FileOpener.openFile(context, file) }
                     )
                 }
             }

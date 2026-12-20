@@ -21,7 +21,9 @@ import com.snupkindeker.ezplorer.data.FileRepository
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecentFilesScreen() {
+fun RecentFilesScreen(
+    onOpenFile: (FileItem) -> Unit = {}
+) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
 
@@ -85,6 +87,7 @@ fun RecentFilesScreen() {
                             items(group, key = { it.id }) { file ->
                                 FileGridItem(
                                     file = file,
+                                    onClick = { onOpenFile(file) },
                                     modifier = Modifier.padding(horizontal = 4.dp)
                                 )
                             }
@@ -96,7 +99,9 @@ fun RecentFilesScreen() {
                     LazyColumn(Modifier.fillMaxSize()) {
                         grouped.forEach { (dateLabel, group) ->
                             item(key = "header_$dateLabel") { DateHeader(dateLabel) }
-                            items(group, key = { it.id }) { file -> FileListRow(file) }
+                            items(group, key = { it.id }) { file ->
+                                FileListRow(file = file, onClick = { onOpenFile(file) })
+                            }
                         }
                     }
                 }

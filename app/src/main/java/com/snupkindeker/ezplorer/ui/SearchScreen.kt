@@ -43,6 +43,7 @@ sealed class SearchScope {
 fun SearchScreen(
     scope: SearchScope = SearchScope.Everywhere,
     onOpenDirectory: (File) -> Unit,
+    onOpenFile: (FileItem) -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -206,7 +207,7 @@ fun SearchScreen(
                                 if (item.isDirectory) {
                                     onOpenDirectory(File(item.path))
                                 } else {
-                                    // TODO: открытие файла
+                                    onOpenFile(item)
                                 }
                             }
                         )

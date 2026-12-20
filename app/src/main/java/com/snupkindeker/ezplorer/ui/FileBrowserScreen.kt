@@ -37,6 +37,7 @@ fun FileBrowserScreen(
     state: BrowserState,
     onBack: () -> Unit,
     onOpenDirectory: (File) -> Unit,
+    onOpenFile: (FileItem) -> Unit = {},
     onSearchClick: (BrowserState) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -143,7 +144,7 @@ fun FileBrowserScreen(
                                 if (item.isDirectory) {
                                     onOpenDirectory(File(item.path))
                                 } else {
-                                    // TODO: открытие файла
+                                    onOpenFile(item)
                                 }
                             }
                         )
@@ -152,7 +153,8 @@ fun FileBrowserScreen(
                     state is BrowserState.Category -> {
                         CategoryContent(
                             files = filteredFiles,
-                            isGrid = isGrid
+                            isGrid = isGrid,
+                            onItemClick = { item -> onOpenFile(item) }
                         )
                     }
                 }
@@ -251,7 +253,8 @@ private fun DirectoryContent(
 @Composable
 private fun CategoryContent(
     files: List<FileItem>,
-    isGrid: Boolean
+    isGrid: Boolean,
+    onItemClick: (FileItem) -> Unit
 ) {
     val grouped = remember(files) { groupByDate(files) }
 
@@ -270,6 +273,7 @@ private fun CategoryContent(
                 items(group, key = { it.id }) { file ->
                     FileGridItem(
                         file = file,
+                        onClick = { onItemClick(file) },
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
@@ -280,7 +284,7 @@ private fun CategoryContent(
             grouped.forEach { (dateLabel, group) ->
                 item(key = "header_$dateLabel") { DateHeader(dateLabel) }
                 items(group, key = { it.id }) { file ->
-                    FileListRow(file = file)
+                    FileListRow(file = file, onClick = { onItemClick(file) })
                 }
             }
         }
