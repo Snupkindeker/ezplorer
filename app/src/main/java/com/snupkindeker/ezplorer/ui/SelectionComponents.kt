@@ -40,7 +40,9 @@ fun SelectionActionBar(
     onCopyTo: () -> Unit,
     onRename: () -> Unit,
     onOpenWith: () -> Unit,
-    onDetails: () -> Unit
+    onDetails: () -> Unit,
+    onExtract: () -> Unit,
+    onAddToArchive: () -> Unit
 ) {
     var showMore by remember { mutableStateOf(false) }
 

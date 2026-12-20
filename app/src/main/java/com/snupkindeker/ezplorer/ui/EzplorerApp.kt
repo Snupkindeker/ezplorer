@@ -1,5 +1,6 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.content.Intent
 import android.os.Environment
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import com.snupkindeker.ezplorer.data.FileItem
+import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import java.io.File
 
@@ -29,6 +33,7 @@ fun EzplorerApp() {
     val saveableStateHolder = rememberSaveableStateHolder()
     val storageRoot = remember { Environment.getExternalStorageDirectory() }
     val downloadsDir = remember { File(storageRoot, Environment.DIRECTORY_DOWNLOADS) }
+    var archiveToView by remember { mutableStateOf<FileItem?>(null) }
 
     fun closeBrowserLevel() {
         when (val current = browserState) {
@@ -57,7 +62,21 @@ fun EzplorerApp() {
                 searchScope = null
                 browserState = BrowserState.Directory(dir)
             },
-            onOpenFile = { file -> FileOpener.openFile(context, file) },
+            onOpenFile = { file ->
+                if (ArchiveManager.isArchive(file)) {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(file.path)), "*/*")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    if (intent.resolveActivity(context.packageManager) != null) {
+                        FileOpener.openFile(context, file) // откроется системным приложением
+                    } else {
+                        archiveToView = file // открыть ArchiveViewerScreen
+                    }
+                } else {
+                    FileOpener.openFile(context, file)
+                }
+            },
             onBack = { searchScope = null }
         )
         return
@@ -68,7 +87,21 @@ fun EzplorerApp() {
             state = browserState!!,
             onBack = { closeBrowserLevel() },
             onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
-            onOpenFile = { file -> FileOpener.openFile(context, file) },
+            onOpenFile = { file ->
+                if (ArchiveManager.isArchive(file)) {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(file.path)), "*/*")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    if (intent.resolveActivity(context.packageManager) != null) {
+                        FileOpener.openFile(context, file) // откроется системным приложением
+                    } else {
+                        archiveToView = file // открыть ArchiveViewerScreen
+                    }
+                } else {
+                    FileOpener.openFile(context, file)
+                }
+            },
             onSearchClick = { current ->
                 searchScope = when (current) {
                     is BrowserState.Directory -> SearchScope.Directory(current.dir)
@@ -124,7 +157,21 @@ fun EzplorerApp() {
                     2 -> SearchScreen(
                         scope = SearchScope.Everywhere,
                         onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
-                        onOpenFile = { file -> FileOpener.openFile(context, file) },
+                        onOpenFile = { file ->
+                            if (ArchiveManager.isArchive(file)) {
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(file.path)), "*/*")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                if (intent.resolveActivity(context.packageManager) != null) {
+                                    FileOpener.openFile(context, file) // откроется системным приложением
+                                } else {
+                                    archiveToView = file // открыть ArchiveViewerScreen
+                                }
+                            } else {
+                                FileOpener.openFile(context, file)
+                            }
+                        },
                         onSelectionModeChange = { tabSelectionActive = it }
                     )
                 }

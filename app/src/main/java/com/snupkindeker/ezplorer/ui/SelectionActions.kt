@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.ArchiveManager
+import com.snupkindeker.ezplorer.util.CreateArchiveFormat
 import com.snupkindeker.ezplorer.util.FileOpener
 import com.snupkindeker.ezplorer.util.copyPathsToClipboard
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +33,13 @@ class SelectionActionController(
         private set
     var detailsTarget by mutableStateOf<FileItem?>(null)
         private set
+    var createArchiveRequest by mutableStateOf<CreateArchiveRequest?>(null)
+        private set
+
+    data class CreateArchiveRequest(
+        val items: List<FileItem>,
+        val parentDir: File
+    )
 
     fun move(items: List<FileItem>) {
         pendingOperation = PendingFileOperation.Move(items)
@@ -107,6 +116,60 @@ class SelectionActionController(
             onRefresh()
         }
     }
+
+    fun addToArchive(items: List<FileItem>) {
+        val dir = File(items.first().path).parentFile ?: return
+        createArchiveRequest = CreateArchiveRequest(items, dir)
+    }
+
+    fun dismissCreateArchive() { createArchiveRequest = null }
+
+    fun confirmCreateArchive(name: String, format: CreateArchiveFormat, password: String?) {
+        val req = createArchiveRequest ?: return
+        createArchiveRequest = null
+        clearSelection()
+        scope.launch {
+            val dest = File(req.parentDir, "$name.${format.extension}")
+            val sources = req.items.map { File(it.path) }
+            val result = ArchiveManager.createArchive(sources, dest, format, password)
+            if (result.isFailure) {
+                Toast.makeText(context, result.exceptionOrNull()?.message ?: "Ошибка", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Архив создан", Toast.LENGTH_SHORT).show()
+            }
+            onRefresh()
+        }
+    }
+
+    fun extractArchive(items: List<FileItem>) {
+        val item = items.singleOrNull()
+        if (item == null || !ArchiveManager.isArchive(item)) {
+            Toast.makeText(context, "Выберите один архив", Toast.LENGTH_SHORT).show()
+            return
+        }
+        // Открыть FolderPickerDialog для извлечения
+        extractTarget = item
+    }
+
+    var extractTarget by mutableStateOf<FileItem?>(null)
+        private set
+
+    fun dismissExtract() { extractTarget = null }
+
+    fun confirmExtract(dest: File) {
+        val item = extractTarget ?: return
+        extractTarget = null
+        clearSelection()
+        scope.launch {
+            val result = ArchiveManager.extractArchive(File(item.path), dest, null)
+            if (result.isFailure) {
+                Toast.makeText(context, result.exceptionOrNull()?.message ?: "Ошибка", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Извлечено", Toast.LENGTH_SHORT).show()
+            }
+            onRefresh()
+        }
+    }
 }
 
 @Composable
@@ -150,5 +213,23 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     }
     controller.detailsTarget?.let { file ->
         FileDetailsDialog(file = file, onDismiss = controller::dismissDetails)
+    }
+    controller.createArchiveRequest?.let { req ->
+        val defaultName = if (req.items.size == 1) req.items.first().name.substringBeforeLast('.')
+        else "archive"
+        CreateArchiveDialog(
+            defaultName = defaultName,
+            onDismiss = controller::dismissCreateArchive,
+            onConfirm = controller::confirmCreateArchive
+        )
+    }
+
+    controller.extractTarget?.let { item ->
+        FolderPickerDialog(
+            title = "Извлечь в...",
+            confirmLabel = "Извлечь",
+            onDismiss = controller::dismissExtract,
+            onFolderSelected = controller::confirmExtract
+        )
     }
 }
