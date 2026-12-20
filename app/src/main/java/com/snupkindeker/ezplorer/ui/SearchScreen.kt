@@ -36,6 +36,7 @@ import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SearchScope {
     object Everywhere : SearchScope()
@@ -66,12 +67,12 @@ fun SearchScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
-    val rootPath = remember(scope) {
-        when (scope) {
-            is SearchScope.Directory -> scope.dir.absolutePath
-            else -> Environment.getExternalStorageDirectory().absolutePath
-        }
-    }
+//    val rootPath = remember(scope) {
+//        when (scope) {
+//            is SearchScope.Directory -> scope.dir.absolutePath
+//            else -> Environment.getExternalStorageDirectory().absolutePath
+//        }
+//    }
 
     LaunchedEffect(query, scope, refreshTrigger) {
         val q = query.trim()
@@ -83,7 +84,7 @@ fun SearchScreen(
         }
 
         isSearching = true
-        delay(300)
+        delay(300.milliseconds)
         hasSearched = true
         val (rootDir, category) = when (scope) {
             SearchScope.Everywhere -> Environment.getExternalStorageDirectory() to null

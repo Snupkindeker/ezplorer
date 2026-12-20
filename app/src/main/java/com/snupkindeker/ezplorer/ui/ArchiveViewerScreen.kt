@@ -35,7 +35,6 @@ fun ArchiveViewerScreen(
     var wrongPassword by remember { mutableStateOf(false) }
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
-    var pendingExtractDest by remember { mutableStateOf<File?>(null) }
 
     fun load(pwd: String?) {
         scope.launch {

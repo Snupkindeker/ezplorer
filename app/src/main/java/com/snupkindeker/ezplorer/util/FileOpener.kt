@@ -5,11 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import com.snupkindeker.ezplorer.data.FileItem
 import java.io.File
 
@@ -27,11 +27,11 @@ object FileOpener {
         val ext = actualFile.extension.lowercase()
 
         // APK: на Android 8+ нужно разрешение «Установка неизвестных приложений»
-        if (ext == "apk" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (ext == "apk") { // && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (!context.packageManager.canRequestPackageInstalls()) {
                 val settingsIntent = Intent(
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:${context.packageName}")
+                    "package:${context.packageName}".toUri()
                 ).apply {
                     if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -42,7 +42,7 @@ object FileOpener {
                         "Разрешите установку приложений из этого источника и повторите",
                         Toast.LENGTH_LONG
                     ).show()
-                } catch (e: ActivityNotFoundException) {
+                } catch (_: ActivityNotFoundException) {
                     Toast.makeText(context, "Не удалось открыть настройки", Toast.LENGTH_SHORT).show()
                 }
                 return
@@ -57,7 +57,7 @@ object FileOpener {
                 "${context.packageName}.fileprovider",
                 actualFile
             )
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             Toast.makeText(context, "Не удалось получить доступ к файлу", Toast.LENGTH_SHORT).show()
             return
         }
@@ -70,9 +70,9 @@ object FileOpener {
 
         try {
             context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
+        } catch (_: ActivityNotFoundException) {
             Toast.makeText(context, "Нет приложения для открытия этого файла", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Toast.makeText(context, "Не удалось открыть файл", Toast.LENGTH_SHORT).show()
         }
     }
@@ -133,7 +133,7 @@ object FileOpener {
 
         try {
             context.startActivity(chooser)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Toast.makeText(context, "Не удалось открыть меню «Поделиться»", Toast.LENGTH_SHORT).show()
         }
     }
@@ -156,7 +156,7 @@ object FileOpener {
                 "${context.packageName}.fileprovider",
                 actualFile
             )
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             Toast.makeText(context, "Не удалось получить доступ к файлу", Toast.LENGTH_SHORT).show()
             return
         }
@@ -172,7 +172,7 @@ object FileOpener {
 
         try {
             context.startActivity(chooser)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Toast.makeText(context, "Нет приложений для открытия файла", Toast.LENGTH_SHORT).show()
         }
     }
@@ -182,7 +182,7 @@ object FileOpener {
         if (!actual.exists()) return false
         val ext = actual.extension.lowercase()
         val mime = file.mimeType
-            ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
             ?: "*/*"
         val uri = try {
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", actual)

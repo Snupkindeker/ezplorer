@@ -80,10 +80,10 @@ fun FileListRow(
 @Composable
 fun FileGridItem(
     file: FileItem,
+    modifier: Modifier = Modifier,
     selected: Boolean = false,
     onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onLongClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
