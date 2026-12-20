@@ -54,12 +54,12 @@ fun EzplorerApp() {
     fun openFileSmart(file: FileItem) {
         if (ArchiveManager.isArchive(file)) {
             if (FileOpener.hasDefaultArchiveViewer(context, file)) {
-                openFileSmart(file)
+                FileOpener.openFile(context, file)
             } else {
                 archiveToView = file
             }
         } else {
-            openFileSmart(file)
+            FileOpener.openFile(context, file)
         }
     }
 
