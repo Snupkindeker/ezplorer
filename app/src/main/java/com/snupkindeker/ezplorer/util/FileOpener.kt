@@ -85,4 +85,56 @@ object FileOpener {
         }
         return "*/*"
     }
+
+    fun shareFiles(context: Context, files: List<FileItem>) {
+        val uris = ArrayList<Uri>()
+        files.forEach { file ->
+            if (file.isDirectory) return@forEach
+            val actual = File(file.path)
+            if (!actual.exists()) return@forEach
+            try {
+                uris.add(
+                    FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        actual
+                    )
+                )
+            } catch (_: Exception) { /* пропускаем битые файлы */ }
+        }
+
+        if (uris.isEmpty()) {
+            Toast.makeText(context, "Нет файлов для отправки", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val mimeTypes = files
+            .filter { !it.isDirectory }
+            .mapNotNull {
+                val ext = it.name.substringAfterLast('.', "").lowercase()
+                it.mimeType ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+            }
+
+        val type = when {
+            mimeTypes.isEmpty() -> "*/*"
+            mimeTypes.all { it == mimeTypes.first() } -> mimeTypes.first()
+            else -> "*/*"
+        }
+
+        val sendIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            this.type = type
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val chooser = Intent.createChooser(sendIntent, "Отправить файлы").apply {
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+        try {
+            context.startActivity(chooser)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Не удалось открыть меню «Поделиться»", Toast.LENGTH_SHORT).show()
+        }
+    }
 }

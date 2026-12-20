@@ -1,6 +1,8 @@
 package com.snupkindeker.ezplorer.ui
 
 import android.os.Environment
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -29,7 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.File
 
 sealed class SearchScope {
@@ -44,17 +48,22 @@ fun SearchScreen(
     scope: SearchScope = SearchScope.Everywhere,
     onOpenDirectory: (File) -> Unit,
     onOpenFile: (FileItem) -> Unit = {},
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onSelectionModeChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
     val focusManager = LocalFocusManager.current
+    val coroutineScope = rememberCoroutineScope()
 
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<FileItem>>(emptyList()) }
     var isSearching by remember { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
     var isGrid by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
 
     val rootPath = remember(scope) {
         when (scope) {
@@ -63,7 +72,7 @@ fun SearchScreen(
         }
     }
 
-    LaunchedEffect(query, scope) {
+    LaunchedEffect(query, scope, refreshTrigger) {
         val q = query.trim()
         if (q.isEmpty()) {
             results = emptyList()
@@ -84,6 +93,43 @@ fun SearchScreen(
         isSearching = false
     }
 
+    LaunchedEffect(selectedIds.isNotEmpty()) {
+        onSelectionModeChange(selectedIds.isNotEmpty())
+    }
+
+    val selectedItems = remember(selectedIds, results) {
+        results.filter { it.id in selectedIds }
+    }
+
+    fun clearSelection() { selectedIds = emptySet() }
+
+    fun toggleSelection(item: FileItem) {
+        selectedIds = if (item.id in selectedIds) selectedIds - item.id
+        else selectedIds + item.id
+    }
+
+    fun handleClick(item: FileItem) {
+        if (selectedIds.isNotEmpty()) toggleSelection(item)
+        else if (item.isDirectory) onOpenDirectory(File(item.path))
+        else onOpenFile(item)
+    }
+
+    fun handleLongClick(item: FileItem) = toggleSelection(item)
+
+    fun doDelete() {
+        val toDelete = selectedItems
+        clearSelection()
+        coroutineScope.launch {
+            val result = repository.deleteFiles(toDelete)
+            refreshTrigger++
+            if (result.failed > 0) {
+                Toast.makeText(context, "Не удалось удалить: ${result.failed}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
+
     val title = when (scope) {
         SearchScope.Everywhere -> "Поиск"
         is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
@@ -91,41 +137,49 @@ fun SearchScreen(
     }
 
     val hint = when (scope) {
-        SearchScope.Everywhere ->
-            "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt"
-        is SearchScope.Directory ->
-            "Поиск в папке «${scope.dir.name}».\nМаска: *.mp3, photo_*.jpg"
-        is SearchScope.Category ->
-            "Поиск в категории «${scope.category}».\nМаска: *.mp3"
+        SearchScope.Everywhere -> "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt"
+        is SearchScope.Directory -> "Поиск в папке «${scope.dir.name}».\nМаска: *.mp3, photo_*.jpg"
+        is SearchScope.Category -> "Поиск в категории «${scope.category}».\nМаска: *.mp3"
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
+            if (selectedIds.isNotEmpty()) {
+                SelectionTopBar(count = selectedIds.size, onClose = { clearSelection() })
+            } else {
+                TopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                            }
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { isGrid = !isGrid }) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Назад"
+                                imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
+                                else Icons.Default.GridView,
+                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
                             )
                         }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { isGrid = !isGrid }) {
-                        Icon(
-                            imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
-                            else Icons.Default.GridView,
-                            contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 )
-            )
+            }
+        },
+        bottomBar = {
+            if (selectedIds.isNotEmpty()) {
+                SelectionActionBar(
+                    onShare = { FileOpener.shareFiles(context, selectedItems) },
+                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onDelete = { showDeleteDialog = true },
+                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                )
+            }
         }
     ) { padding ->
         Column(
@@ -133,28 +187,28 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Имя файла или маска, например *.mp3") },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Очистить")
+            if (selectedIds.isEmpty()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    placeholder = { Text("Имя файла или маска, например *.mp3") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Очистить")
+                            }
                         }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = { focusManager.clearFocus() }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() })
                 )
-            )
+            }
 
             Box(
                 modifier = Modifier
@@ -162,114 +216,82 @@ fun SearchScreen(
                     .weight(1f)
             ) {
                 when {
-                    query.isBlank() -> {
+                    query.isBlank() -> Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.Center).padding(32.dp)
+                    )
+
+                    isSearching -> Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CircularProgressIndicator()
+                        Spacer(Modifier.height(12.dp))
                         Text(
-                            text = hint,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(32.dp)
+                            text = "Поиск...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    isSearching -> {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            CircularProgressIndicator()
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = "Поиск...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    results.isEmpty() && hasSearched -> {
-                        Text(
-                            text = "Ничего не найдено",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
+                    results.isEmpty() && hasSearched -> Text(
+                        text = "Ничего не найдено",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
 
                     results.isNotEmpty() -> {
-                        SearchResults(
-                            results = results,
-                            isGrid = isGrid,
-                            rootPath = rootPath,
-                            onItemClick = { item ->
-                                if (item.isDirectory) {
-                                    onOpenDirectory(File(item.path))
-                                } else {
-                                    onOpenFile(item)
+                        if (isGrid) {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(3),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(bottom = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                item(span = { GridItemSpan(maxLineSpan) }) {
+                                    DateHeader("Найдено: ${results.size}")
+                                }
+                                items(results, key = { it.id }) { file ->
+                                    FileGridItem(
+                                        file = file,
+                                        selected = file.id in selectedIds,
+                                        onClick = { handleClick(file) },
+                                        onLongClick = { handleLongClick(file) },
+                                        modifier = Modifier.padding(horizontal = 4.dp)
+                                    )
                                 }
                             }
-                        )
+                        } else {
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                item(key = "search_header") {
+                                    DateHeader("Найдено: ${results.size}")
+                                }
+                                items(results, key = { it.id }) { file ->
+                                    FileListRow(
+                                        file = file,
+                                        selected = file.id in selectedIds,
+                                        onClick = { handleClick(file) },
+                                        onLongClick = { handleLongClick(file) }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
-}
 
-@Composable
-private fun SearchResults(
-    results: List<FileItem>,
-    isGrid: Boolean,
-    rootPath: String,
-    onItemClick: (FileItem) -> Unit
-) {
-    val rootPath = remember { Environment.getExternalStorageDirectory().absolutePath }
-
-    if (isGrid) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                DateHeader("Найдено: ${results.size}")
-            }
-            items(results, key = { it.id }) { file ->
-                FileGridItem(
-                    file = file,
-                    onClick = { onItemClick(file) },
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-        }
-    } else {
-        LazyColumn(Modifier.fillMaxSize()) {
-            item(key = "search_header") {
-                DateHeader("Найдено: ${results.size}")
-            }
-            items(results, key = { it.id }) { file ->
-                FileListRow(
-                    file = file,
-                    onClick = { onItemClick(file) },
-                    subtitle = searchSubtitle(file, rootPath)
-                )
-            }
-        }
+    if (showDeleteDialog) {
+        DeleteConfirmDialog(
+            count = selectedIds.size,
+            onConfirm = { showDeleteDialog = false; doDelete() },
+            onDismiss = { showDeleteDialog = false }
+        )
     }
-}
-
-private fun searchSubtitle(file: FileItem, rootPath: String): String {
-    val parent = file.path.substringBeforeLast('/', "")
-    val relParent = when {
-        parent == rootPath -> ""
-        parent.startsWith("$rootPath/") -> parent.removePrefix("$rootPath/")
-        parent.isEmpty() -> ""
-        else -> parent
-    }
-    return if (relParent.isEmpty()) file.fileTypeLabel
-    else "${file.fileTypeLabel} • $relParent"
 }

@@ -3,15 +3,17 @@ package com.snupkindeker.ezplorer.ui
 import com.snupkindeker.ezplorer.data.FileItem
 
 object CategoryFilters {
+    const val ALL_FILTER = "Все"
+    const val OTHER_FILTER = "Другое"
 
     fun filtersFor(category: String): List<String> = when (category) {
-        "Документы"   -> listOf("Все", "DOC", "XLS", "PDF", "PPT", "Др...")
-        "Изображения" -> listOf("Все", "JPG", "PNG", "WEBP", "GIF", "Др...")
-        "Видео"       -> listOf("Все", "MP4", "MKV", "AVI", "MOV", "Др...")
-        "Музыка"      -> listOf("Все", "MP3", "FLAC", "WAV", "M4A", "Др...")
-        "Архивы"      -> listOf("Все", "ZIP", "RAR", "7Z", "TAR", "Др...")
-        "APK"         -> listOf("Все", "APK")
-        else          -> listOf("Все")
+        "Документы"   -> listOf(ALL_FILTER, "DOC", "XLS", "PDF", "PPT", OTHER_FILTER)
+        "Изображения" -> listOf(ALL_FILTER, "JPG", "PNG", "WEBP", "GIF", OTHER_FILTER)
+        "Видео"       -> listOf(ALL_FILTER, "MP4", "MKV", "AVI", "MOV", OTHER_FILTER)
+        "Музыка"      -> listOf(ALL_FILTER, "MP3", "FLAC", "WAV", "M4A", OTHER_FILTER)
+        "Архивы"      -> listOf(ALL_FILTER, "ZIP", "RAR", "7Z", "TAR", OTHER_FILTER)
+        "APK"         -> listOf(ALL_FILTER, "APK")
+        else          -> listOf(ALL_FILTER)
     }
 
     private val chipExtensions = mapOf(
@@ -39,11 +41,11 @@ object CategoryFilters {
     )
 
     fun apply(files: List<FileItem>, category: String, filter: String): List<FileItem> {
-        if (filter == "Все") return files
+        if (filter == ALL_FILTER) return files
 
-        if (filter == "Другое") {
+        if (filter == OTHER_FILTER) {
             val standardExts = filtersFor(category)
-                .filter { it != "Все" && it != "Другое" }
+                .filter { it != ALL_FILTER && it != OTHER_FILTER }
                 .flatMap { chipExtensions[it].orEmpty() }
                 .toSet()
             return files.filter { file ->

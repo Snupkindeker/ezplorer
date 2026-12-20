@@ -23,16 +23,19 @@ fun FilePreview(
     size: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 8.dp
+    cornerRadius: Dp = 8.dp,
+    selected: Boolean = false
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val visual = FileIconMapper.visualFor(file)
+    val bgColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
 
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
+            .background(bgColor),
         contentAlignment = Alignment.Center
     ) {
         if (FileIconMapper.isImage(file)) {

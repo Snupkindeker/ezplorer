@@ -245,6 +245,38 @@ class FileRepository(private val context: Context) {
             heap.toList().sortedByDescending { it.dateModified }
         }
 
+    data class DeleteResult(
+        val deleted: Int,
+        val failed: Int,
+        val failedNames: List<String>
+    )
+
+    suspend fun deleteFiles(files: List<FileItem>): DeleteResult = withContext(Dispatchers.IO) {
+        var deleted = 0
+        var failed = 0
+        val failedNames = mutableListOf<String>()
+
+        files.forEach { item ->
+            val file = File(item.path)
+            if (!file.exists()) {
+                deleted++
+                return@forEach
+            }
+            try {
+                val ok = if (item.isDirectory) file.deleteRecursively() else file.delete()
+                if (ok) deleted++ else {
+                    failed++
+                    failedNames.add(item.name)
+                }
+            } catch (e: Exception) {
+                failed++
+                failedNames.add(item.name)
+            }
+        }
+
+        DeleteResult(deleted, failed, failedNames)
+    }
+
     private fun buildMatcher(query: String): (String) -> Boolean {
         val hasWildcard = query.indexOf('*') >= 0 || query.indexOf('?') >= 0
 

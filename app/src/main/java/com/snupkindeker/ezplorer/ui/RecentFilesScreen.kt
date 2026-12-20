@@ -1,5 +1,7 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -18,43 +20,105 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.FileOpener
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecentFilesScreen(
-    onOpenFile: (FileItem) -> Unit = {}
+    onOpenFile: (FileItem) -> Unit = {},
+    onSelectionModeChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
+    val scope = rememberCoroutineScope()
 
     var files by remember { mutableStateOf<List<FileItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var isGrid by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         files = repository.getRecentFiles()
         isLoading = false
     }
 
+    LaunchedEffect(selectedIds.isNotEmpty()) {
+        onSelectionModeChange(selectedIds.isNotEmpty())
+    }
+
+    val selectedItems = remember(selectedIds, files) {
+        files.filter { it.id in selectedIds }
+    }
+
+    fun clearSelection() { selectedIds = emptySet() }
+
+    fun toggleSelection(item: FileItem) {
+        selectedIds = if (item.id in selectedIds) selectedIds - item.id
+        else selectedIds + item.id
+    }
+
+    fun handleClick(item: FileItem) {
+        if (selectedIds.isNotEmpty()) toggleSelection(item) else onOpenFile(item)
+    }
+
+    fun handleLongClick(item: FileItem) = toggleSelection(item)
+
+    fun doDelete() {
+        val toDelete = selectedItems
+        clearSelection()
+        scope.launch {
+            val result = repository.deleteFiles(toDelete)
+            files = repository.getRecentFiles()
+            if (result.failed > 0) {
+                Toast.makeText(
+                    context,
+                    "Не удалось удалить: ${result.failed}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
+
     val grouped = remember(files) { groupByDate(files) }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Недавние") },
-                actions = {
-                    IconButton(onClick = { isGrid = !isGrid }) {
-                        Icon(
-                            imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
-                            else Icons.Default.GridView,
-                            contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+            if (selectedIds.isNotEmpty()) {
+                SelectionTopBar(
+                    count = selectedIds.size,
+                    onClose = { clearSelection() }
                 )
-            )
+            } else {
+                TopAppBar(
+                    title = { Text("Недавние") },
+                    actions = {
+                        IconButton(onClick = { isGrid = !isGrid }) {
+                            Icon(
+                                imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
+                                else Icons.Default.GridView,
+                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                )
+            }
+        },
+        bottomBar = {
+            if (selectedIds.isNotEmpty()) {
+                SelectionActionBar(
+                    onShare = { FileOpener.shareFiles(context, selectedItems) },
+                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onDelete = { showDeleteDialog = true },
+                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                )
+            }
         }
     ) { padding ->
         Box(
@@ -72,40 +136,51 @@ fun RecentFilesScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
 
-                isGrid -> {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(3),
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        grouped.forEach { (dateLabel, group) ->
-                            item(key = "header_$dateLabel", span = { GridItemSpan(maxLineSpan) }) {
-                                DateHeader(dateLabel)
-                            }
-                            items(group, key = { it.id }) { file ->
-                                FileGridItem(
-                                    file = file,
-                                    onClick = { onOpenFile(file) },
-                                    modifier = Modifier.padding(horizontal = 4.dp)
-                                )
-                            }
+                isGrid -> LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    grouped.forEach { (dateLabel, group) ->
+                        item(key = "header_$dateLabel", span = { GridItemSpan(maxLineSpan) }) {
+                            DateHeader(dateLabel)
+                        }
+                        items(group, key = { it.id }) { file ->
+                            FileGridItem(
+                                file = file,
+                                selected = file.id in selectedIds,
+                                onClick = { handleClick(file) },
+                                onLongClick = { handleLongClick(file) },
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
                         }
                     }
                 }
 
-                else -> {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        grouped.forEach { (dateLabel, group) ->
-                            item(key = "header_$dateLabel") { DateHeader(dateLabel) }
-                            items(group, key = { it.id }) { file ->
-                                FileListRow(file = file, onClick = { onOpenFile(file) })
-                            }
+                else -> LazyColumn(Modifier.fillMaxSize()) {
+                    grouped.forEach { (dateLabel, group) ->
+                        item(key = "header_$dateLabel") { DateHeader(dateLabel) }
+                        items(group, key = { it.id }) { file ->
+                            FileListRow(
+                                file = file,
+                                selected = file.id in selectedIds,
+                                onClick = { handleClick(file) },
+                                onLongClick = { handleLongClick(file) }
+                            )
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showDeleteDialog) {
+        DeleteConfirmDialog(
+            count = selectedIds.size,
+            onConfirm = { showDeleteDialog = false; doDelete() },
+            onDismiss = { showDeleteDialog = false }
+        )
     }
 }

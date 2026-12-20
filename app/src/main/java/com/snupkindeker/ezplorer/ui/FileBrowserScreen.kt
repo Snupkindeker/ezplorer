@@ -1,5 +1,7 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.util.FileOpener
+import kotlinx.coroutines.launch
 import java.io.File
 
 sealed class BrowserState {
@@ -42,20 +46,23 @@ fun FileBrowserScreen(
 ) {
     val context = LocalContext.current
     val repository = remember { FileRepository(context) }
+    val scope = rememberCoroutineScope()
 
     var files by remember(state) { mutableStateOf<List<FileItem>>(emptyList()) }
     var isLoading by remember(state) { mutableStateOf(true) }
     var isGrid by rememberSaveable { mutableStateOf(false) }
-    var selectedFilter by remember(state) { mutableStateOf("Все") }
+    var selectedFilter by remember(state) { mutableStateOf(CategoryFilters.ALL_FILTER) }
+    var selectedIds by remember(state) { mutableStateOf<Set<String>>(emptySet()) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var refreshTrigger by remember(state) { mutableIntStateOf(0) }
 
     val title = when (state) {
         is BrowserState.Directory -> titleForDirectory(state.dir)
         is BrowserState.Category -> state.category
     }
 
-    LaunchedEffect(state) {
+    LaunchedEffect(state, refreshTrigger) {
         isLoading = true
-        selectedFilter = "Все"
         files = when (state) {
             is BrowserState.Directory -> repository.listDirectory(state.dir)
             is BrowserState.Category -> repository.getCategoryFiles(state.category)
@@ -66,42 +73,85 @@ fun FileBrowserScreen(
     val filteredFiles = remember(files, selectedFilter, state) {
         if (state is BrowserState.Category) {
             CategoryFilters.apply(files, state.category, selectedFilter)
+        } else files
+    }
+
+    val selectedItems = remember(selectedIds, filteredFiles) {
+        filteredFiles.filter { it.id in selectedIds }
+    }
+
+    fun clearSelection() { selectedIds = emptySet() }
+
+    fun toggleSelection(item: FileItem) {
+        selectedIds = if (item.id in selectedIds) selectedIds - item.id
+        else selectedIds + item.id
+    }
+
+    fun handleClick(item: FileItem) {
+        if (selectedIds.isNotEmpty()) {
+            toggleSelection(item)
+        } else if (item.isDirectory) {
+            onOpenDirectory(File(item.path))
         } else {
-            files
+            onOpenFile(item)
         }
     }
 
+    fun handleLongClick(item: FileItem) = toggleSelection(item)
+
+    fun doDelete() {
+        val toDelete = selectedItems
+        clearSelection()
+        scope.launch {
+            val result = repository.deleteFiles(toDelete)
+            refreshTrigger++
+            if (result.failed > 0) {
+                Toast.makeText(context, "Не удалось удалить: ${result.failed}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { onSearchClick(state) }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = "Поиск"
-                        )
-                    }
-                    IconButton(onClick = { isGrid = !isGrid }) {
-                        Icon(
-                            imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
-                            else Icons.Default.GridView,
-                            contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+            if (selectedIds.isNotEmpty()) {
+                SelectionTopBar(count = selectedIds.size, onClose = { clearSelection() })
+            } else {
+                TopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { onSearchClick(state) }) {
+                            Icon(Icons.Rounded.Search, contentDescription = "Поиск")
+                        }
+                        IconButton(onClick = { isGrid = !isGrid }) {
+                            Icon(
+                                imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
+                                else Icons.Default.GridView,
+                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 )
-            )
+            }
+        },
+        bottomBar = {
+            if (selectedIds.isNotEmpty()) {
+                SelectionActionBar(
+                    onShare = { FileOpener.shareFiles(context, selectedItems) },
+                    onMove = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() },
+                    onDelete = { showDeleteDialog = true },
+                    onMore = { Toast.makeText(context, "Скоро", Toast.LENGTH_SHORT).show() }
+                )
+            }
         }
     ) { padding ->
         Column(
@@ -109,7 +159,7 @@ fun FileBrowserScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            if (state is BrowserState.Category) {
+            if (state is BrowserState.Category && selectedIds.isEmpty()) {
                 CategoryFilterRow(
                     filters = CategoryFilters.filtersFor(state.category),
                     selectedFilter = selectedFilter,
@@ -128,7 +178,7 @@ fun FileBrowserScreen(
                     filteredFiles.isEmpty() -> Text(
                         text = when {
                             state is BrowserState.Directory -> "Папка пуста"
-                            selectedFilter != "Все" -> "Файлов этого типа нет"
+                            selectedFilter != CategoryFilters.ALL_FILTER -> "Файлов этого типа нет"
                             else -> "Файлы не найдены"
                         },
                         style = MaterialTheme.typography.bodyLarge,
@@ -140,13 +190,9 @@ fun FileBrowserScreen(
                         DirectoryContent(
                             files = filteredFiles,
                             isGrid = isGrid,
-                            onItemClick = { item ->
-                                if (item.isDirectory) {
-                                    onOpenDirectory(File(item.path))
-                                } else {
-                                    onOpenFile(item)
-                                }
-                            }
+                            selectedIds = selectedIds,
+                            onClick = { item -> handleClick(item) },
+                            onLongClick = { item -> handleLongClick(item) }
                         )
                     }
 
@@ -154,12 +200,22 @@ fun FileBrowserScreen(
                         CategoryContent(
                             files = filteredFiles,
                             isGrid = isGrid,
-                            onItemClick = { item -> onOpenFile(item) }
+                            selectedIds = selectedIds,
+                            onClick = { item -> handleClick(item) },
+                            onLongClick = { item -> handleLongClick(item) }
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showDeleteDialog) {
+        DeleteConfirmDialog(
+            count = selectedIds.size,
+            onConfirm = { showDeleteDialog = false; doDelete() },
+            onDismiss = { showDeleteDialog = false }
+        )
     }
 }
 
@@ -198,7 +254,9 @@ private fun CategoryFilterRow(
 private fun DirectoryContent(
     files: List<FileItem>,
     isGrid: Boolean,
-    onItemClick: (FileItem) -> Unit
+    selectedIds: Set<String>,
+    onClick: (FileItem) -> Unit,
+    onLongClick: (FileItem) -> Unit
 ) {
     val dirs = remember(files) { files.filter { it.isDirectory } }
     val normalFiles = remember(files) { files.filter { !it.isDirectory } }
@@ -216,7 +274,9 @@ private fun DirectoryContent(
                 items(dirs, key = { it.id }) { item ->
                     FileGridItem(
                         file = item,
-                        onClick = { onItemClick(item) },
+                        selected = item.id in selectedIds,
+                        onClick = { onClick(item) },
+                        onLongClick = { onLongClick(item) },
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
@@ -226,7 +286,9 @@ private fun DirectoryContent(
                 items(normalFiles, key = { it.id }) { item ->
                     FileGridItem(
                         file = item,
-                        onClick = { onItemClick(item) },
+                        selected = item.id in selectedIds,
+                        onClick = { onClick(item) },
+                        onLongClick = { onLongClick(item) },
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
@@ -237,13 +299,23 @@ private fun DirectoryContent(
             if (dirs.isNotEmpty()) {
                 item(key = "header_dirs") { DateHeader("Папки") }
                 items(dirs, key = { it.id }) { item ->
-                    FileListRow(file = item, onClick = { onItemClick(item) })
+                    FileListRow(
+                        file = item,
+                        selected = item.id in selectedIds,
+                        onClick = { onClick(item) },
+                        onLongClick = { onLongClick(item) }
+                    )
                 }
             }
             if (normalFiles.isNotEmpty()) {
                 item(key = "header_files") { DateHeader("Файлы") }
                 items(normalFiles, key = { it.id }) { item ->
-                    FileListRow(file = item, onClick = { onItemClick(item) })
+                    FileListRow(
+                        file = item,
+                        selected = item.id in selectedIds,
+                        onClick = { onClick(item) },
+                        onLongClick = { onLongClick(item) }
+                    )
                 }
             }
         }
@@ -254,7 +326,9 @@ private fun DirectoryContent(
 private fun CategoryContent(
     files: List<FileItem>,
     isGrid: Boolean,
-    onItemClick: (FileItem) -> Unit
+    selectedIds: Set<String>,
+    onClick: (FileItem) -> Unit,
+    onLongClick: (FileItem) -> Unit
 ) {
     val grouped = remember(files) { groupByDate(files) }
 
@@ -273,7 +347,9 @@ private fun CategoryContent(
                 items(group, key = { it.id }) { file ->
                     FileGridItem(
                         file = file,
-                        onClick = { onItemClick(file) },
+                        selected = file.id in selectedIds,
+                        onClick = { onClick(file) },
+                        onLongClick = { onLongClick(file) },
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
@@ -284,7 +360,12 @@ private fun CategoryContent(
             grouped.forEach { (dateLabel, group) ->
                 item(key = "header_$dateLabel") { DateHeader(dateLabel) }
                 items(group, key = { it.id }) { file ->
-                    FileListRow(file = file, onClick = { onItemClick(file) })
+                    FileListRow(
+                        file = file,
+                        selected = file.id in selectedIds,
+                        onClick = { onClick(file) },
+                        onLongClick = { onLongClick(file) }
+                    )
                 }
             }
         }

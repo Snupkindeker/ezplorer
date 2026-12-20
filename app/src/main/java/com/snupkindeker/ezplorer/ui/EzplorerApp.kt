@@ -24,6 +24,7 @@ fun EzplorerApp() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var browserState by remember { mutableStateOf<BrowserState?>(null) }
     var searchScope by remember { mutableStateOf<SearchScope?>(null) }
+    var tabSelectionActive by remember { mutableStateOf(false) }
 
     val saveableStateHolder = rememberSaveableStateHolder()
     val storageRoot = remember { Environment.getExternalStorageDirectory() }
@@ -46,11 +47,7 @@ fun EzplorerApp() {
     }
 
     BackHandler(enabled = searchScope != null || browserState != null) {
-        if (searchScope != null) {
-            searchScope = null
-        } else {
-            closeBrowserLevel()
-        }
+        if (searchScope != null) searchScope = null else closeBrowserLevel()
     }
 
     if (searchScope != null) {
@@ -84,25 +81,27 @@ fun EzplorerApp() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Rounded.History, contentDescription = "Недавние") },
-                    label = { Text("Недавние") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Rounded.Explore, contentDescription = "Обзор") },
-                    label = { Text("Обзор") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Rounded.Search, contentDescription = "Поиск") },
-                    label = { Text("Поиск") }
-                )
+            if (!tabSelectionActive) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { Icon(Icons.Rounded.History, contentDescription = "Недавние") },
+                        label = { Text("Недавние") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = { Icon(Icons.Rounded.Explore, contentDescription = "Обзор") },
+                        label = { Text("Обзор") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        icon = { Icon(Icons.Rounded.Search, contentDescription = "Поиск") },
+                        label = { Text("Поиск") }
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -114,25 +113,19 @@ fun EzplorerApp() {
             saveableStateHolder.SaveableStateProvider(selectedTab) {
                 when (selectedTab) {
                     0 -> RecentFilesScreen(
-                        onOpenFile = { file -> FileOpener.openFile(context, file) }
+                        onOpenFile = { file -> FileOpener.openFile(context, file) },
+                        onSelectionModeChange = { tabSelectionActive = it }
                     )
                     1 -> OverviewScreen(
-                        onCategoryClick = { category ->
-                            browserState = BrowserState.Category(category)
-                        },
-                        onDownloadsClick = {
-                            browserState = BrowserState.Directory(downloadsDir)
-                        },
-                        onStorageClick = {
-                            browserState = BrowserState.Directory(storageRoot)
-                        }
+                        onCategoryClick = { category -> browserState = BrowserState.Category(category) },
+                        onDownloadsClick = { browserState = BrowserState.Directory(downloadsDir) },
+                        onStorageClick = { browserState = BrowserState.Directory(storageRoot) }
                     )
                     2 -> SearchScreen(
                         scope = SearchScope.Everywhere,
-                        onOpenDirectory = { dir ->
-                            browserState = BrowserState.Directory(dir)
-                        },
-                        onOpenFile = { file -> FileOpener.openFile(context, file) }
+                        onOpenDirectory = { dir -> browserState = BrowserState.Directory(dir) },
+                        onOpenFile = { file -> FileOpener.openFile(context, file) },
+                        onSelectionModeChange = { tabSelectionActive = it }
                     )
                 }
             }
