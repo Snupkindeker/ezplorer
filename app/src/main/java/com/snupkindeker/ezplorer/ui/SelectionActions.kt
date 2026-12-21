@@ -27,8 +27,8 @@ data class CreateArchiveRequest(
 data class ExtractRequest(
     val archives: List<FileItem>,
     val destination: File? = null,
-    // val password: String? = null,
-    // val wrongPassword: Boolean = false
+    val password: String? = null,
+    val wrongPassword: Boolean = false
 )
 
 @Stable
@@ -131,16 +131,16 @@ class SelectionActionController(
         }
     }
 
-    fun confirmCreateArchive(name: String, format: CreateArchiveFormat) {
+    fun confirmCreateArchive(name: String, format: CreateArchiveFormat, password: String?) {
         val req = createArchiveRequest ?: return
         createArchiveRequest = null
         clearSelection()
         scope.launch {
-            val cleanName = if (name.endsWith(".${format.extension}", ignoreCase = true))
-                name else "$name.${format.extension}"
+            val cleanName = if (name.endsWith(".${format.extension}", ignoreCase = true)) name
+            else "$name.${format.extension}"
             val dest = File(req.parentDir, cleanName)
             val sources = req.items.map { File(it.path) }
-            val result = ArchiveManager.createArchive(sources, dest, format)
+            val result = ArchiveManager.createArchive(sources, dest, format, password)
             if (result.isFailure) {
                 Toast.makeText(
                     context,
@@ -159,11 +159,11 @@ class SelectionActionController(
         extractRequest = req.copy(destination = dest)
     }
 
-//    fun confirmExtractWithPassword(pwd: String) {
-//        val req = extractRequest ?: return
-//        extractRequest = req.copy(password = pwd, wrongPassword = false)
-//        runExtraction()
-//    }
+    fun confirmExtractWithPassword(pwd: String) {
+        val req = extractRequest ?: return
+        extractRequest = req.copy(password = pwd, wrongPassword = false)
+        runExtraction()
+    }
 
     fun runExtraction() {
         val req = extractRequest ?: return
@@ -182,7 +182,7 @@ class SelectionActionController(
                 val result = ArchiveManager.extractArchive(
                     File(item.path),
                     baseDest,
-                    // req.password
+                    req.password
                 )
                 if (result.isFailure) {
                     val msg = result.exceptionOrNull()?.message.orEmpty()
@@ -200,7 +200,7 @@ class SelectionActionController(
             }
 
             if (passwordError) {
-                extractRequest = req.copy(destination = dest) //, wrongPassword = req.password != null)
+                extractRequest = req.copy(destination = dest, wrongPassword = req.password != null)
             } else {
                 if (failed > 0) {
                     Toast.makeText(
@@ -282,14 +282,14 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
                 onDismiss = controller::dismissExtract,
                 onFolderSelected = controller::confirmExtractFolder
             )
-        } /* else if (true) { // req.password == null || req.wrongPassword) {
+        } else if (req.password == null || req.wrongPassword) {
             ArchivePasswordDialog(
                 wrong = req.wrongPassword,
                 onDismiss = controller::dismissExtract,
                 onConfirm = controller::confirmExtractWithPassword
             )
-        } */ else {
-            LaunchedEffect(req.destination) { //, req.password) {
+        } else {
+            LaunchedEffect(req.destination, req.password) {
                 controller.runExtraction()
             }
         }

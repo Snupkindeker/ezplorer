@@ -26,7 +26,7 @@ import java.util.zip.ZipOutputStream
 
 sealed class ArchiveOpenResult {
     data class Success(val entries: List<ArchiveEntry>) : ArchiveOpenResult()
-    // data class PasswordRequired(val wrong: Boolean = false) : ArchiveOpenResult()
+    data class PasswordRequired(val wrong: Boolean = false) : ArchiveOpenResult()
     data class Error(val message: String) : ArchiveOpenResult()
 }
 
@@ -58,16 +58,16 @@ object ArchiveManager {
 
     // ---------- ЧТЕНИЕ ----------
 
-    suspend fun openArchive(file: File /*, password: String? = null */): ArchiveOpenResult {
+    suspend fun openArchive(file: File, password: String? = null): ArchiveOpenResult {
         val lower = file.name.lowercase()
         return when {
-            lower.endsWith(".rar") -> openRar(file) /* password */
-            lower.endsWith(".7z")  -> open7z(file) /* password */
-            else -> openZipOrTar(file) /* password */
+            lower.endsWith(".rar") -> openRar(file, password)
+            lower.endsWith(".7z")  -> open7z(file, password)
+            else -> openZipOrTar(file, password)
         }
     }
 
-    private fun openZipOrTar(file: File /* , password: String? */): ArchiveOpenResult {
+    private fun openZipOrTar(file: File, password: String?): ArchiveOpenResult {
         return try {
             val lower = file.name.lowercase()
             val entries = when {
@@ -117,7 +117,7 @@ object ArchiveManager {
         return result
     }
 
-    private fun openRar(file: File /* , password: String? */): ArchiveOpenResult {
+    private fun openRar(file: File, password: String?): ArchiveOpenResult {
         return try {
             val archive = Archive(file)
             val entries = archive.fileHeaders.map { header ->
@@ -135,7 +135,7 @@ object ArchiveManager {
         }
     }
 
-    private fun open7z(file: File /* , password: String? */): ArchiveOpenResult {
+    private fun open7z(file: File, password: String?): ArchiveOpenResult {
         return try {
             val raf = RandomAccessFile(file, "r")
             val inStream = RandomAccessFileInStream(raf)
@@ -149,7 +149,7 @@ object ArchiveManager {
             ArchiveOpenResult.Success(entries)
         } catch (e: SevenZipException) {
             if (e.message?.contains("password", true) == true) {
-                ArchiveOpenResult.Error("Архив защищён паролем — не поддерживается") // ArchiveOpenResult.PasswordRequired(wrong = password != null)
+                ArchiveOpenResult.PasswordRequired(wrong = password != null)
             } else {
                 ArchiveOpenResult.Error(e.message ?: "Ошибка 7z")
             }
@@ -160,7 +160,7 @@ object ArchiveManager {
 
     // ---------- ИЗВЛЕЧЕНИЕ ----------
 
-    suspend fun extractArchive(file: File, destination: File /* , password: String? = null */): Result<Unit> {
+    suspend fun extractArchive(file: File, destination: File, password: String? = null): Result<Unit> {
         return try {
             val lower = file.name.lowercase()
             when {
@@ -168,8 +168,8 @@ object ArchiveManager {
                 lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> extractTar(file, destination, gzip = true, xz = false)
                 lower.endsWith(".tar.xz") || lower.endsWith(".txz") -> extractTar(file, destination, gzip = false, xz = true)
                 lower.endsWith(".tar") -> extractTar(file, destination, gzip = false, xz = false)
-                lower.endsWith(".rar") -> extractRar(file, destination) // , password)
-                lower.endsWith(".7z") -> extract7z(file, destination) // , password)
+                lower.endsWith(".rar") -> extractRar(file, destination, password)
+                lower.endsWith(".7z") -> extract7z(file, destination, password)
                 else -> Result.failure(Exception("Формат не поддерживается"))
             }
         } catch (e: Exception) {
@@ -215,7 +215,7 @@ object ArchiveManager {
         return Result.success(Unit)
     }
 
-    private fun extractRar(file: File, dest: File /* , password: String? */): Result<Unit> {
+    private fun extractRar(file: File, dest: File, password: String?): Result<Unit> {
         val archive = Archive(file)
         archive.fileHeaders.forEach { header ->
             val target = File(dest, header.fileName)
@@ -231,7 +231,7 @@ object ArchiveManager {
         return Result.success(Unit)
     }
 
-    private fun extract7z(file: File, dest: File /* , password: String? */): Result<Unit> {
+    private fun extract7z(file: File, dest: File, password: String?): Result<Unit> {
         val raf = RandomAccessFile(file, "r")
         val inStream = RandomAccessFileInStream(raf)
         val archive = SevenZip.openInArchive(null, inStream)
@@ -273,12 +273,12 @@ object ArchiveManager {
         sources: List<File>,
         destination: File,
         format: CreateArchiveFormat,
-        /* password: String? */
+        password: String?
     ): Result<Unit> {
         return try {
             when (format) {
-                CreateArchiveFormat.ZIP -> createZip(sources, destination) //, password)
-                CreateArchiveFormat.SEVEN_ZIP -> create7z(sources, destination) //, password)
+                CreateArchiveFormat.ZIP -> createZip(sources, destination, password)
+                CreateArchiveFormat.SEVEN_ZIP -> create7z(sources, destination, password)
                 CreateArchiveFormat.TAR -> createTar(sources, destination, gzip = false, xz = false)
                 CreateArchiveFormat.TAR_GZ -> createTar(sources, destination, gzip = true, xz = false)
                 CreateArchiveFormat.TAR_XZ -> createTar(sources, destination, gzip = false, xz = true)
@@ -289,9 +289,9 @@ object ArchiveManager {
         }
     }
 
-    private fun createZip(sources: List<File>, dest: File /* , password: String? */) {
+    private fun createZip(sources: List<File>, dest: File, password: String?) {
         val fos = FileOutputStream(dest)
-        val zos: ZipOutputStream = if (true /* password != null */) {
+        val zos: ZipOutputStream = if (password != null) {
             // для простоты: стандартный ZipOutputStream без шифрования;
             // для AES используйте ZipArchiveOutputStream + ZipEncryptor
             ZipOutputStream(fos)
@@ -317,11 +317,11 @@ object ArchiveManager {
         }
     }
 
-    private fun create7z(sources: List<File>, dest: File /* , password: String? */) {
+    private fun create7z(sources: List<File>, dest: File, password: String?) {
         val raf = RandomAccessFile(dest, "rw")
         val outStream = RandomAccessFileOutStream(raf)
         val outArchive = SevenZip.openOutArchive7z()
-        // password?.let { outArchive.setHeaderEncryption(true) }
+        password?.let { outArchive.setHeaderEncryption(true) }
 
         outArchive.createArchive(
             outStream,
@@ -355,11 +355,7 @@ object ArchiveManager {
                     }
                 }
 
-                override fun cryptoGetTextPassword(): String? {
-                    TODO("Not yet implemented")
-                }
-
-                // override fun cryptoGetTextPassword(): String? = password
+                override fun cryptoGetTextPassword(): String? = password
             }
         )
         outArchive.close()
