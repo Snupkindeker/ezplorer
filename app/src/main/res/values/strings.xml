@@ -1,3 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ezplorer</string>
+
+    <!-- Вкладки -->
+    <string name="tab_recent">Недавние</string>
+    <string name="tab_overview">Обзор</string>
+    <string name="tab_search">Поиск</string>
+
+    <!-- Разрешение -->
+    <string name="permission_message">Для отображения файлов необходимо разрешение на доступ к медиафайлам устройства</string>
+    <string name="permission_grant">Разрешить доступ</string>
+
+    <!-- Общие -->
+    <string name="back">Назад</string>
+    <string name="search">Поиск</string>
+    <string name="settings">Настройки</string>
+    <string name="view_list">Вид списком</string>
+    <string name="view_grid">Вид сеткой</string>
+    <string name="clear">Очистить</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete">Удалить</string>
+    <string name="rename">Переименовать</string>
+    <string name="apply">Применить</string>
+    <string name="add">Добавить</string>
+    <string name="create">Создать</string>
+    <string name="close">Закрыть</string>
+    <string name="reset">Сбросить</string>
+    <string name="ok">OK</string>
+
+    <!-- Фильтры категорий -->
+    <string name="filter_all">Все</string>
+    <string name="filter_other">Другое</string>
+
+    <!-- Обзор -->
+    <string name="overview_downloads">Загрузки</string>
+    <string name="overview_storage">Хранилище</string>
+    <string name="category_documents">Документы</string>
+    <string name="category_images">Изображения</string>
+    <string name="category_videos">Видео</string>
+    <string name="category_music">Музыка</string>
+    <string name="category_archives">Архивы</string>
+    <string name="category_apk">APK</string>
+
+    <!-- Браузер файлов -->
+    <string name="section_folders">Папки</string>
+    <string name="section_files">Файлы</string>
+    <string name="folder_empty">Папка пуста</string>
+    <string name="no_files_of_type">Файлов этого типа нет</string>
+    <string name="files_not_found">Файлы не найдены</string>
+    <string name="folder_label">Папка</string>
+    <string name="recent_empty">Недавних файлов нет</string>
+
+    <!-- Поиск -->
+    <string name="search_hint">Имя файла или маска, например *.mp3</string>
+    <string name="search_everywhere_hint">Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt</string>
+    <string name="search_in_folder_hint">Поиск в папке «%1$s».\nМаска: *.mp3, photo_*.jpg</string>
+    <string name="search_in_category_hint">Поиск в категории «%1$s».\nМаска: *.mp3</string>
+    <string name="search_title_everywhere">Поиск</string>
+    <string name="search_title_folder">Поиск: %1$s</string>
+    <string name="search_title_category">Поиск: %1$s</string>
+    <string name="searching">Поиск...</string>
+    <string name="nothing_found">Ничего не найдено</string>
+    <string name="found_count">Найдено: %1$d</string>
+
+    <!-- Выделение и действия -->
+    <string name="selected_count">%1$d выбрано</string>
+    <string name="clear_selection">Отменить выбор</string>
+    <string name="action_share">Отправить</string>
+    <string name="action_move">Переместить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_copy_path">Копировать в буфер обмена</string>
+    <string name="action_copy_to">Копировать в...</string>
+    <string name="action_rename">Переименовать</string>
+    <string name="action_open_with">Открыть в другом приложении</string>
+    <string name="action_details">Сведения</string>
+    <string name="action_extract">Извлечь в...</string>
+    <string name="action_add_to_archive">Добавить в архив</string>
+
+    <!-- Диалог удаления -->
+    <string name="delete_dialog_title">Удалить?</string>
+    <string name="delete_dialog_single">Удалить выбранный файл?</string>
+    <string name="delete_dialog_multi">Удалить выбранные файлы (%1$d)?</string>
+
+    <!-- Диалоги операций -->
+    <string name="move_to_title">Переместить в...</string>
+    <string name="copy_to_title">Копировать в...</string>
+    <string name="extract_to_title">Извлечь в...</string>
+    <string name="move_confirm">Переместить</string>
+    <string name="copy_confirm">Копировать</string>
+    <string name="extract_confirm">Извлечь</string>
+    <string name="folder_picker_no_folders">Нет папок</string>
+    <string name="folder_picker_back">Назад</string>
+
+    <string name="rename_title">Переименовать</string>
+    <string name="rename_new_name">Новое имя</string>
+    <string name="rename_confirm">Переименовать</string>
+
+    <!-- Сведения -->
+    <string name="details_title">Сведения</string>
+    <string name="details_name">Имя</string>
+    <string name="details_path">Путь</string>
+    <string name="details_type">Тип</string>
+    <string name="details_size">Размер</string>
+    <string name="details_modified">Изменён</string>
+    <string name="details_close">Закрыть</string>
+    <string name="details_empty_value">—</string>
+
+    <!-- Архивы -->
+    <string name="archive_viewer_extract">Извлечь в...</string>
+    <string name="create_archive_title">Добавить в архив</string>
+    <string name="create_archive_name">Имя архива</string>
+    <string name="create_archive_format">Формат: %1$s</string>
+    <string name="create_archive_create">Создать</string>
+    <string name="archive_error_password">Архив защищён паролем — не поддерживается</string>
+    <string name="archive_error_rar">Ошибка RAR</string>
+    <string name="archive_error_7z">Ошибка 7z</string>
+    <string name="archive_error_extract">Ошибка извлечения</string>
+    <string name="archive_error_create">Ошибка создания архива</string>
+    <string name="archive_error_unsupported">Формат не поддерживается</string>
+    <string name="archive_error_open">Не удалось открыть архив</string>
+
+    <!-- Тосты -->
+    <string name="toast_choose_one_file">Выберите один файл</string>
+    <string name="toast_no_archives_selected">Среди выбранного нет архивов</string>
+    <string name="toast_rename_failed">Не удалось переименовать</string>
+    <string name="toast_failed_count">Не удалось: %1$d</string>
+    <string name="toast_done">Готово</string>
+    <string name="toast_archive_created">Архив создан</string>
+    <string name="toast_extract_failed_count">Не удалось извлечь: %1$d</string>
+    <string name="toast_extracted">Извлечено</string>
+    <string name="toast_no_files_to_share">Нет файлов для отправки</string>
+    <string name="toast_share_menu_failed">Не удалось открыть меню «Поделиться»</string>
+    <string name="toast_file_not_found">Файл не найден</string>
+    <string name="toast_file_access_failed">Не удалось получить доступ к файлу</string>
+    <string name="toast_no_app_for_file">Нет приложения для открытия этого файла</string>
+    <string name="toast_file_open_failed">Не удалось открыть файл</string>
+    <string name="toast_no_apps_for_file">Нет приложений для открытия файла</string>
+    <string name="toast_settings_failed">Не удалось открыть настройки</string>
+    <string name="toast_allow_install">Разрешите установку приложений из этого источника и повторите</string>
+    <string name="toast_path_copied">Путь скопирован в буфер обмена</string>
+    <string name="toast_paths_copied">Пути скопированы в буфер обмена</string>
+    <string name="share_files_title">Отправить файлы</string>
+    <string name="open_with_title">Открыть в приложении</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_theme_section">Тема оформления</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="settings_accent_section">Цвет акцента</string>
+    <string name="settings_custom_color">Выбрать свой цвет</string>
+    <string name="settings_custom_color_title">Свой цвет акцента</string>
+    <string name="settings_categories_section">Категории на экране «Обзор»</string>
+    <string name="settings_no_categories">Категорий нет. Добавьте свои или сбросьте по умолчанию.</string>
+    <string name="settings_add_category">Добавить категорию</string>
+    <string name="settings_delete_category">Удалить</string>
+    <string name="settings_new_category_title">Новая категория</string>
+    <string name="settings_category_name">Название</string>
+    <string name="settings_category_extensions">Типы файлов (через запятую)</string>
+    <string name="settings_category_extensions_placeholder">mp3, wav, flac</string>
+    <string name="settings_category_extensions_preview">Расширения: %1$s</string>
+    <string name="settings_category_icon">Иконка</string>
+
+    <string name="settings_icon_folder">Папка</string>
+    <string name="settings_icon_document">Документ</string>
+    <string name="settings_icon_image">Фото</string>
+    <string name="settings_icon_video">Видео</string>
+    <string name="settings_icon_audio">Аудио</string>
+    <string name="settings_icon_archive">Архив</string>
+    <string name="settings_icon_apk">APK</string>
+    <string name="settings_icon_code">Код</string>
+    <string name="settings_icon_book">Книга</string>
+    <string name="settings_icon_star">Звёздочка</string>
+
+    <!-- Пресеты акцента (если понадобится показывать названия) -->
+    <string name="accent_lavender">Лаванда</string>
+    <string name="accent_soft_blue">Мягкий синий</string>
+    <string name="accent_mint">Мята</string>
+    <string name="accent_sage">Шалфей</string>
+    <string name="accent_peach">Персик</string>
+    <string name="accent_rose">Роза</string>
+    <string name="accent_amber">Янтарь</string>
+
+    <!-- Типы файлов -->
+    <string name="type_image">Изображение %1$s</string>
+    <string name="type_image_no_ext">Изображение</string>
+    <string name="type_video">Видео %1$s</string>
+    <string name="type_video_no_ext">Видео</string>
+    <string name="type_audio">Аудио %1$s</string>
+    <string name="type_audio_no_ext">Аудио</string>
+    <string name="type_document_pdf">Документ PDF</string>
+    <string name="type_archive">Архив %1$s</string>
+    <string name="type_archive_no_ext">Архив</string>
+    <string name="type_apk">Приложение APK</string>
+    <string name="type_docx">Документ DOCX</string>
+    <string name="type_xlsx">Таблица XLSX</string>
+    <string name="type_pptx">Презентация PPTX</string>
+    <string name="type_text">Текст %1$s</string>
+    <string name="type_text_no_ext">Текст</string>
+    <string name="type_json">Документ JSON</string>
+    <string name="type_file">Файл %1$s</string>
+    <string name="type_file_no_ext">Файл</string>
+
+    <!-- Единицы размера (для FileUtils) -->
+    <string name="size_unit_b">Б</string>
+    <string name="size_unit_kb">КБ</string>
+    <string name="size_unit_mb">МБ</string>
+    <string name="size_unit_gb">ГБ</string>
+    <string name="size_unit_tb">ТБ</string>
 </resources>
