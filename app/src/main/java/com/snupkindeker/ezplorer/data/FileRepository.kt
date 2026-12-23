@@ -10,11 +10,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlinx.coroutines.ensureActive
 import java.util.PriorityQueue
+import com.snupkindeker.ezplorer.util.FileTypeUtils
+import com.snupkindeker.ezplorer.util.SearchMatcher
 
 class FileRepository(private val context: Context) {
 
     private val ignoredDirs = setOf("Android", "LOST.DIR")
-    private val whitespaceRegex = Regex("\\s+")
 
     suspend fun getRecentFiles(limit: Int = 500): List<FileItem> =
         withContext(Dispatchers.IO) {
@@ -28,19 +29,10 @@ class FileRepository(private val context: Context) {
             val root = Environment.getExternalStorageDirectory()
             val exts = category.extensions.map { it.lowercase() }.toSet()
             scanFilesRecursive(root)
-                .filter { matchesExtensions(it, exts) }
+                .filter { FileTypeUtils.matchesExtensions(it.name, exts) }
                 .sortedByDescending { it.dateModified }
                 .take(limit)
         }
-
-    private fun matchesExtensions(file: FileItem, exts: Set<String>): Boolean {
-        val name = file.name.lowercase()
-        val ext = name.substringAfterLast('.', "")
-        if (ext in exts) return true
-        if (name.endsWith(".tar.gz") && ("tar.gz" in exts || "gz" in exts)) return true
-        if (name.endsWith(".tar.xz") && ("tar.xz" in exts || "xz" in exts)) return true
-        return false
-    }
 
     suspend fun listDirectory(directory: File): List<FileItem> =
         withContext(Dispatchers.IO) {
@@ -139,7 +131,7 @@ class FileRepository(private val context: Context) {
             val trimmed = query.trim()
             if (trimmed.isEmpty() || limit <= 0) return@withContext emptyList()
 
-            val matcher = buildMatcher(trimmed)
+            val matcher = SearchMatcher.buildMatcher(trimmed)
             val storageRoot = Environment.getExternalStorageDirectory()
             val isRootSearch = rootDir.absolutePath == storageRoot.absolutePath
             val heap = PriorityQueue<FileItem>(limit, compareBy<FileItem> { it.dateModified })
@@ -190,7 +182,7 @@ class FileRepository(private val context: Context) {
                                 fileTypeLabel = FileTypeFormatter.format(mime, name),
                                 isDirectory   = false
                             )
-                            if (categoryExts == null || matchesExtensions(item, categoryExts)) {
+                            if (categoryExts == null || FileTypeUtils.matchesExtensions(item.name, categoryExts)) {
                                 addMatch(item)
                             }
                         }
@@ -209,7 +201,7 @@ class FileRepository(private val context: Context) {
                                 fileTypeLabel = FileTypeFormatter.format(mime, name),
                                 isDirectory   = false
                             )
-                            if (categoryExts == null || matchesExtensions(item, categoryExts)) {
+                            if (categoryExts == null || FileTypeUtils.matchesExtensions(item.name, categoryExts)) {
                                 addMatch(item)
                             }
                         }
@@ -401,35 +393,6 @@ class FileRepository(private val context: Context) {
         }
 
         DeleteResult(deleted, failed, failedNames)
-    }
-
-    private fun buildMatcher(query: String): (String) -> Boolean {
-        val hasWildcard = query.indexOf('*') >= 0 || query.indexOf('?') >= 0
-
-        if (hasWildcard) {
-            val regex = globToRegex(query)
-            return { name -> regex.matches(name) }
-        }
-
-        val tokens = query.split(whitespaceRegex).filter { it.isNotEmpty() }
-        return { name ->
-            tokens.all { token -> name.contains(token, ignoreCase = true) }
-        }
-    }
-
-    private fun globToRegex(glob: String): Regex {
-        val sb = StringBuilder("^")
-        for (c in glob) {
-            when (c) {
-                '*' -> sb.append(".*")
-                '?' -> sb.append('.')
-                '.', '\\', '+', '^', '$', '(', ')', '[', ']', '{', '}', '|' ->
-                    sb.append('\\').append(c)
-                else -> sb.append(c)
-            }
-        }
-        sb.append('$')
-        return Regex(sb.toString(), RegexOption.IGNORE_CASE)
     }
 
     private fun getMimeType(file: File): String? {

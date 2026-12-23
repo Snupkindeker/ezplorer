@@ -56,6 +56,18 @@ object ArchiveManager {
         return lower.substringAfterLast('.', "") in archiveExtensions
     }
 
+    fun formatOf(fileName: String): CreateArchiveFormat? {
+        val lower = fileName.lowercase()
+        return when {
+            lower.endsWith(".tar.gz") -> CreateArchiveFormat.TAR_GZ
+            lower.endsWith(".tar.xz") -> CreateArchiveFormat.TAR_XZ
+            lower.endsWith(".tar")    -> CreateArchiveFormat.TAR
+            lower.endsWith(".zip")    -> CreateArchiveFormat.ZIP
+            lower.endsWith(".7z")     -> CreateArchiveFormat.SEVEN_ZIP
+            else -> null
+        }
+    }
+
     // ---------- ЧТЕНИЕ ----------
 
     suspend fun openArchive(file: File, password: String? = null): ArchiveOpenResult {
