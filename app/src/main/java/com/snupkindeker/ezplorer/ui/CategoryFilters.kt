@@ -7,12 +7,16 @@ object CategoryFilters {
     const val ALL_FILTER = "Все"
     const val OTHER_FILTER = "Другое"
 
-    fun filtersFor(category: OverviewCategory): List<String> {
-        if (category.isBuiltin) return filtersFor(category)
+    // ---------- Для встроенных категорий по названию (String) ----------
 
-        val exts = category.extensions.map { it.uppercase() }.distinct()
-        return if (exts.size <= 1) listOf(ALL_FILTER) + exts
-        else listOf(ALL_FILTER) + exts + OTHER_FILTER
+    fun filtersFor(category: String): List<String> = when (category) {
+        "Документы"   -> listOf(ALL_FILTER, "DOC", "XLS", "PDF", "PPT", OTHER_FILTER)
+        "Изображения" -> listOf(ALL_FILTER, "JPG", "PNG", "WEBP", "GIF", OTHER_FILTER)
+        "Видео"       -> listOf(ALL_FILTER, "MP4", "MKV", "AVI", "MOV", OTHER_FILTER)
+        "Музыка"      -> listOf(ALL_FILTER, "MP3", "FLAC", "WAV", "M4A", OTHER_FILTER)
+        "Архивы"      -> listOf(ALL_FILTER, "ZIP", "RAR", "7Z", "TAR", OTHER_FILTER)
+        "APK"         -> listOf(ALL_FILTER, "APK")
+        else          -> listOf(ALL_FILTER)
     }
 
     private val chipExtensions = mapOf(
@@ -39,12 +43,42 @@ object CategoryFilters {
         "APK"  to setOf("apk")
     )
 
-    fun apply(files: List<FileItem>, category: OverviewCategory, filter: String): List<FileItem> {
+    fun apply(files: List<FileItem>, category: String, filter: String): List<FileItem> {
         if (filter == ALL_FILTER) return files
 
-        if (category.isBuiltin) {
-            return apply(files, category, filter)
+        if (filter == OTHER_FILTER) {
+            val standardExts = filtersFor(category)
+                .filter { it != ALL_FILTER && it != OTHER_FILTER }
+                .flatMap { chipExtensions[it].orEmpty() }
+                .toSet()
+            return files.filter { file ->
+                file.name.substringAfterLast('.', "").lowercase() !in standardExts
+            }
         }
+
+        val exts = chipExtensions[filter] ?: return files
+        return files.filter { file ->
+            file.name.substringAfterLast('.', "").lowercase() in exts
+        }
+    }
+
+    // ---------- Для категорий из настроек (OverviewCategory) ----------
+
+    fun filtersFor(category: OverviewCategory): List<String> {
+        if (category.isBuiltin) return filtersFor(category.title)
+
+        val exts = category.extensions.map { it.uppercase() }.distinct()
+        return if (exts.size <= 1) listOf(ALL_FILTER) + exts
+        else listOf(ALL_FILTER) + exts + OTHER_FILTER
+    }
+
+    fun apply(
+        files: List<FileItem>,
+        category: OverviewCategory,
+        filter: String
+    ): List<FileItem> {
+        if (filter == ALL_FILTER) return files
+        if (category.isBuiltin) return apply(files, category.title, filter)
 
         if (filter == OTHER_FILTER) {
             val standard = category.extensions.map { it.lowercase() }.toSet()
