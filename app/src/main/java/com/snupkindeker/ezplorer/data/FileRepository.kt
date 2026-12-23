@@ -23,14 +23,24 @@ class FileRepository(private val context: Context) {
             result.sortedByDescending { it.dateModified }.take(limit)
         }
 
-    suspend fun getCategoryFiles(category: String, limit: Int = 1000): List<FileItem> =
+    suspend fun getCategoryFiles(category: OverviewCategory, limit: Int = 1000): List<FileItem> =
         withContext(Dispatchers.IO) {
             val root = Environment.getExternalStorageDirectory()
+            val exts = category.extensions.map { it.lowercase() }.toSet()
             scanFilesRecursive(root)
-                .filter { matchesCategory(it, category) }
+                .filter { matchesExtensions(it, exts) }
                 .sortedByDescending { it.dateModified }
                 .take(limit)
         }
+
+    private fun matchesExtensions(file: FileItem, exts: Set<String>): Boolean {
+        val name = file.name.lowercase()
+        val ext = name.substringAfterLast('.', "")
+        if (ext in exts) return true
+        if (name.endsWith(".tar.gz") && ("tar.gz" in exts || "gz" in exts)) return true
+        if (name.endsWith(".tar.xz") && ("tar.xz" in exts || "xz" in exts)) return true
+        return false
+    }
 
     suspend fun listDirectory(directory: File): List<FileItem> =
         withContext(Dispatchers.IO) {
@@ -119,49 +129,11 @@ class FileRepository(private val context: Context) {
         return result
     }
 
-    private fun matchesCategory(file: FileItem, category: String): Boolean {
-        val ext = file.name.substringAfterLast('.', "").lowercase()
-        val mime = file.mimeType?.lowercase().orEmpty()
-
-        return when (category) {
-            "Документы" -> mime == "application/pdf" ||
-                    mime.startsWith("text/") ||
-                    mime == "application/json" ||
-                    mime.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml") ||
-                    mime == "application/msword" ||
-                    mime.startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml") ||
-                    mime == "application/vnd.ms-excel" ||
-                    mime.startsWith("application/vnd.openxmlformats-officedocument.presentationml") ||
-                    mime == "application/vnd.ms-powerpoint" ||
-                    ext in setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "rtf", "odt", "csv", "json", "xml", "log")
-
-            "Изображения" -> mime.startsWith("image/") ||
-                    ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
-
-            "Видео" -> mime.startsWith("video/") ||
-                    ext in setOf("mp4", "mkv", "avi", "mov", "webm", "3gp")
-
-            "Музыка" -> mime.startsWith("audio/") ||
-                    ext in setOf("mp3", "wav", "flac", "ogg", "m4a", "aac", "opus")
-
-            "Архивы" -> mime in listOf(
-                "application/zip", "application/x-zip-compressed",
-                "application/x-rar-compressed", "application/vnd.rar",
-                "application/x-7z-compressed", "application/x-tar",
-                "application/gzip", "application/x-gzip"
-            ) || ext in setOf("zip", "rar", "7z", "tar", "gz", "bz2")
-
-            "APK" -> mime == "application/vnd.android.package-archive" || ext == "apk"
-
-            else -> false
-        }
-    }
-
     suspend fun searchFiles(
         query: String,
         limit: Int = 500,
         rootDir: File = Environment.getExternalStorageDirectory(),
-        category: String? = null
+        category: OverviewCategory? = null
     ): List<FileItem> =
         withContext(Dispatchers.IO) {
             val trimmed = query.trim()
@@ -171,6 +143,7 @@ class FileRepository(private val context: Context) {
             val storageRoot = Environment.getExternalStorageDirectory()
             val isRootSearch = rootDir.absolutePath == storageRoot.absolutePath
             val heap = PriorityQueue<FileItem>(limit, compareBy<FileItem> { it.dateModified })
+            val categoryExts = category?.extensions?.map { it.lowercase() }?.toSet()
 
             fun addMatch(item: FileItem) {
                 if (heap.size < limit) {
@@ -192,7 +165,7 @@ class FileRepository(private val context: Context) {
                 val dir = stack.removeLast()
                 val children = try {
                     dir.listFiles()
-                } catch (e: SecurityException) {
+                } catch (_: SecurityException) {
                     null
                 } ?: continue
 
@@ -204,20 +177,22 @@ class FileRepository(private val context: Context) {
                     if (child.isDirectory) {
                         if (isRootSearch && name in ignoredDirs) continue
 
-                        if (matcher(name) && category == null) {
-                            addMatch(
-                                FileItem(
-                                    id            = child.absolutePath,
-                                    name          = name,
-                                    uri           = Uri.fromFile(child),
-                                    path          = child.absolutePath,
-                                    mimeType      = null,
-                                    size          = 0L,
-                                    dateModified  = child.lastModified() / 1000L,
-                                    fileTypeLabel = "Папка",
-                                    isDirectory   = true
-                                )
+                        if (matcher(name)) {
+                            val mime = getMimeType(child)
+                            val item = FileItem(
+                                id            = child.absolutePath,
+                                name          = name,
+                                uri           = Uri.fromFile(child),
+                                path          = child.absolutePath,
+                                mimeType      = mime,
+                                size          = child.length(),
+                                dateModified  = child.lastModified() / 1000L,
+                                fileTypeLabel = FileTypeFormatter.format(mime, name),
+                                isDirectory   = false
                             )
+                            if (categoryExts == null || matchesExtensions(item, categoryExts)) {
+                                addMatch(item)
+                            }
                         }
                         stack.addLast(child)
                     } else if (child.isFile) {
@@ -234,7 +209,7 @@ class FileRepository(private val context: Context) {
                                 fileTypeLabel = FileTypeFormatter.format(mime, name),
                                 isDirectory   = false
                             )
-                            if (category == null || matchesCategory(item, category)) {
+                            if (categoryExts == null || matchesExtensions(item, categoryExts)) {
                                 addMatch(item)
                             }
                         }

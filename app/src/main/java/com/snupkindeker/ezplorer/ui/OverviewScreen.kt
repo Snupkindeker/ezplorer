@@ -9,7 +9,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,33 +20,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-
-private data class OverviewCategory(
-    val title: String,
-    val icon: ImageVector,
-    val tint: Color
-)
-
-private val categories = listOf(
-    OverviewCategory("Документы",  Icons.Rounded.Description, Color(0xFF2196F3)),
-    OverviewCategory("Изображения", Icons.Rounded.Image,       Color(0xFF4CAF50)),
-    OverviewCategory("Видео",       Icons.Rounded.Movie,       Color(0xFFE91E63)),
-    OverviewCategory("Музыка",      Icons.Rounded.AudioFile,   Color(0xFFFF9800)),
-    OverviewCategory("Архивы",      Icons.Rounded.FolderZip,   Color(0xFFFFC107)),
-    OverviewCategory("APK",         Icons.Rounded.Android,     Color(0xFF3DDC84))
-)
+import com.snupkindeker.ezplorer.data.OverviewCategory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewScreen(
-    onCategoryClick: (String) -> Unit = {},
+    categories: List<OverviewCategory>,
+    onCategoryClick: (OverviewCategory) -> Unit = {},
     onDownloadsClick: () -> Unit = {},
-    onStorageClick: () -> Unit = {}
+    onStorageClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Обзор") },
+                actions = {
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "Настройки")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -60,15 +55,13 @@ fun OverviewScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 3 ряда по 2 кнопки
-            items(categories, key = { it.title }) { category ->
+            items(categories, key = { it.id }) { category ->
                 CategoryTile(
                     category = category,
-                    onClick = { onCategoryClick(category.title) }
+                    onClick = { onCategoryClick(category) }
                 )
             }
 
-            // Кнопка «Загрузки»
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Spacer(Modifier.height(4.dp))
                 WideActionTile(
@@ -79,7 +72,6 @@ fun OverviewScreen(
                 )
             }
 
-            // Кнопка «Хранилище»
             item(span = { GridItemSpan(maxLineSpan) }) {
                 WideActionTile(
                     title = "Хранилище",
@@ -115,9 +107,9 @@ private fun CategoryTile(
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = category.icon,
+                imageVector = FileIconMapper.iconForCategory(category.iconKey),
                 contentDescription = category.title,
-                tint = category.tint,
+                tint = FileIconMapper.colorForCategory(category.iconKey),
                 modifier = Modifier.size(38.dp)
             )
             Spacer(Modifier.height(8.dp))

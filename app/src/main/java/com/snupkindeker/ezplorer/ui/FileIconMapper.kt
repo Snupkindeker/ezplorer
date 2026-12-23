@@ -73,4 +73,32 @@ object FileIconMapper {
         return file.mimeType?.startsWith("image/") == true ||
                 ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
     }
+
+    fun iconForCategory(iconKey: String): ImageVector = when (iconKey) {
+        "document" -> Icons.Rounded.Description
+        "image"    -> Icons.Rounded.Image
+        "video"    -> Icons.Rounded.Movie
+        "audio"    -> Icons.Rounded.AudioFile
+        "archive"  -> Icons.Rounded.FolderZip
+        "apk"      -> Icons.Rounded.Android
+        "code"     -> Icons.Rounded.Code
+        "book"     -> Icons.Rounded.Book
+        "star"     -> Icons.Rounded.Star
+        "folder"   -> Icons.Rounded.Folder
+        else       -> Icons.Rounded.Folder
+    }
+
+    fun colorForCategory(iconKey: String): Color = when (iconKey) {
+        "document" -> Color(0xFF2196F3)
+        "image"    -> Color(0xFF4CAF50)
+        "video"    -> Color(0xFFE91E63)
+        "audio"    -> Color(0xFFFF9800)
+        "archive"  -> Color(0xFFFFC107)
+        "apk"      -> Color(0xFF3DDC84)
+        "code"     -> Color(0xFF9C27B0)
+        "book"     -> Color(0xFF00BCD4)
+        "star"     -> Color(0xFFFFD600)
+        "folder"   -> Color(0xFFFFB300)
+        else       -> Color(0xFF90A4AE)
+    }
 }

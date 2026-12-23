@@ -19,6 +19,12 @@ import androidx.compose.ui.Modifier
 import com.snupkindeker.ezplorer.ui.PermissionScreen
 import com.snupkindeker.ezplorer.ui.EzplorerApp
 import com.snupkindeker.ezplorer.ui.theme.EzplorerTheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import com.snupkindeker.ezplorer.data.SettingsRepository
+import com.snupkindeker.ezplorer.data.ThemeMode
 
 class MainActivity : ComponentActivity() {
 
@@ -37,13 +43,25 @@ class MainActivity : ComponentActivity() {
         hasAllFilesAccess = checkAllFilesAccess()
 
         setContent {
-            EzplorerTheme {
+            val settingsRepository = remember { SettingsRepository(applicationContext) }
+            val settings by settingsRepository.settings.collectAsState()
+
+            val darkTheme = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            EzplorerTheme(
+                darkTheme = darkTheme,
+                accentColor = Color(settings.accentColor)
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
                     if (hasAllFilesAccess) {
-                        EzplorerApp()
+                        EzplorerApp(settingsRepository = settingsRepository)
                     } else {
                         PermissionScreen(
                             onRequestPermission = { requestAllFilesAccess() }

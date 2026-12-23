@@ -20,15 +20,19 @@ import androidx.core.content.FileProvider
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
+import com.snupkindeker.ezplorer.data.SettingsRepository
 import java.io.File
 
 @Composable
-fun EzplorerApp() {
+fun EzplorerApp(settingsRepository: SettingsRepository) {
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var browserState by remember { mutableStateOf<BrowserState?>(null) }
     var searchScope by remember { mutableStateOf<SearchScope?>(null) }
     var tabSelectionActive by remember { mutableStateOf(false) }
+
+    val settings by settingsRepository.settings.collectAsState()
+    var showSettings by remember { mutableStateOf(false) }
 
     val saveableStateHolder = rememberSaveableStateHolder()
     val storageRoot = remember { Environment.getExternalStorageDirectory() }
@@ -71,8 +75,20 @@ fun EzplorerApp() {
         return
     }
 
-    BackHandler(enabled = searchScope != null || browserState != null) {
-        if (searchScope != null) searchScope = null else closeBrowserLevel()
+    BackHandler(enabled = showSettings || searchScope != null || browserState != null) {
+        when {
+            showSettings -> showSettings = false
+            searchScope != null -> searchScope = null
+            else -> closeBrowserLevel()
+        }
+    }
+
+    if (showSettings) {
+        SettingsScreen(
+            repository = settingsRepository,
+            onBack = { showSettings = false }
+        )
+        return
     }
 
     if (searchScope != null) {
@@ -170,9 +186,17 @@ fun EzplorerApp() {
                         onSelectionModeChange = { tabSelectionActive = it }
                     )
                     1 -> OverviewScreen(
-                        onCategoryClick = { category -> browserState = BrowserState.Category(category) },
-                        onDownloadsClick = { browserState = BrowserState.Directory(downloadsDir) },
-                        onStorageClick = { browserState = BrowserState.Directory(storageRoot) }
+                        categories = settings.categories,
+                        onCategoryClick = { category ->
+                            browserState = BrowserState.Category(category)
+                        },
+                        onDownloadsClick = {
+                            browserState = BrowserState.Directory(downloadsDir)
+                        },
+                        onStorageClick = {
+                            browserState = BrowserState.Directory(storageRoot)
+                        },
+                        onSettingsClick = { showSettings = true }
                     )
                     2 -> SearchScreen(
                         scope = SearchScope.Everywhere,

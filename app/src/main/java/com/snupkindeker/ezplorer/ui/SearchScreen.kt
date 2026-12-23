@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.data.OverviewCategory
 import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.delay
@@ -41,7 +42,7 @@ import kotlin.time.Duration.Companion.milliseconds
 sealed class SearchScope {
     object Everywhere : SearchScope()
     data class Directory(val dir: File) : SearchScope()
-    data class Category(val category: String) : SearchScope()
+    data class Category(val category: OverviewCategory) : SearchScope()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,10 +87,13 @@ fun SearchScreen(
         isSearching = true
         delay(300.milliseconds)
         hasSearched = true
-        val (rootDir, category) = when (scope) {
-            SearchScope.Everywhere -> Environment.getExternalStorageDirectory() to null
-            is SearchScope.Directory -> scope.dir to null
-            is SearchScope.Category -> Environment.getExternalStorageDirectory() to scope.category
+        val rootDir = when (scope) {
+            is SearchScope.Directory -> scope.dir
+            else -> Environment.getExternalStorageDirectory()
+        }
+        val category = when (scope) {
+            is SearchScope.Category -> scope.category
+            else -> null
         }
         results = repository.searchFiles(q, rootDir = rootDir, category = category)
         isSearching = false
@@ -145,13 +149,13 @@ fun SearchScreen(
     val title = when (scope) {
         SearchScope.Everywhere -> "Поиск"
         is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
-        is SearchScope.Category -> "Поиск: ${scope.category}"
+        is SearchScope.Category -> "Поиск: ${scope.category.title}"
     }
 
     val hint = when (scope) {
         SearchScope.Everywhere -> "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt"
         is SearchScope.Directory -> "Поиск в папке «${scope.dir.name}».\nМаска: *.mp3, photo_*.jpg"
-        is SearchScope.Category -> "Поиск в категории «${scope.category}».\nМаска: *.mp3"
+        is SearchScope.Category -> "Поиск в категории «${scope.category.title}».\nМаска: *.mp3"
     }
 
     Scaffold(

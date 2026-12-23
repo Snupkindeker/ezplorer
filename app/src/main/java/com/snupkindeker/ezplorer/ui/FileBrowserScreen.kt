@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
+import com.snupkindeker.ezplorer.data.OverviewCategory
 import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.launch
@@ -34,7 +35,7 @@ import java.io.File
 
 sealed class BrowserState {
     data class Directory(val dir: File) : BrowserState()
-    data class Category(val category: String) : BrowserState()
+    data class Category(val category: OverviewCategory) : BrowserState()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,7 +61,7 @@ fun FileBrowserScreen(
 
     val title = when (state) {
         is BrowserState.Directory -> titleForDirectory(state.dir)
-        is BrowserState.Category -> state.category
+        is BrowserState.Category -> state.category.title
     }
 
     LaunchedEffect(state, refreshTrigger) {
