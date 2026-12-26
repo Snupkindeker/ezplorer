@@ -12,6 +12,7 @@
     <string name="view_list">列表视图</string>
     <string name="view_grid">网格视图</string>
     <string name="clear">清除</string>
+    <string name="open">打开</string>
     <string name="cancel">取消</string>
     <string name="delete">删除</string>
     <string name="rename">重命名</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">创建压缩包错误</string>
     <string name="archive_error_unsupported">不支持该格式</string>
     <string name="archive_error_open">无法打开压缩包</string>
+    <string name="archive_password_set">设置密码</string>
     <string name="toast_choose_one_file">请选择一个文件</string>
     <string name="toast_no_archives_selected">所选内容中没有压缩包</string>
     <string name="toast_rename_failed">重命名失败</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">密码</string>
+    <string name="archive_password_required">压缩包受密码保护</string>
+    <string name="archive_password_only_zip_7z">仅 ZIP 和 7z 支持密码</string>
+    <string name="date_today">今天</string>
+    <string name="date_yesterday">昨天</string>
+    <string name="date_this_week">本周</string>
+    <string name="date_this_month">本月</string>
 </resources>

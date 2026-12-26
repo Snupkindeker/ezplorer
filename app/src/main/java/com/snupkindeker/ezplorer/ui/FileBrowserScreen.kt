@@ -32,6 +32,8 @@ import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 sealed class BrowserState {
     data class Directory(val dir: File) : BrowserState()
@@ -135,18 +137,18 @@ fun FileBrowserScreen(
                     title = { Text(title) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
                     },
                     actions = {
                         IconButton(onClick = { onSearchClick(state) }) {
-                            Icon(Icons.Rounded.Search, contentDescription = "Поиск")
+                            Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                         }
                         IconButton(onClick = { isGrid = !isGrid }) {
                             Icon(
                                 imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
                                 else Icons.Default.GridView,
-                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
+                                contentDescription = if (isGrid) stringResource(R.string.view_list) else stringResource(R.string.view_grid)
                             )
                         }
                     },
@@ -198,9 +200,9 @@ fun FileBrowserScreen(
 
                     filteredFiles.isEmpty() -> Text(
                         text = when {
-                            state is BrowserState.Directory -> "Папка пуста"
-                            selectedFilter != CategoryFilters.ALL_FILTER -> "Файлов этого типа нет"
-                            else -> "Файлы не найдены"
+                            state is BrowserState.Directory -> stringResource(R.string.folder_empty)
+                            selectedFilter != CategoryFilters.ALL_FILTER -> stringResource(R.string.no_files_of_type)
+                            else -> stringResource(R.string.files_not_found)
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -263,7 +265,7 @@ private fun CategoryFilterRow(
                 modifier = Modifier.clickable { onFilterSelected(filter) }
             ) {
                 Text(
-                    text = filter,
+                    text = categoryFilterLabel(filter),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -292,7 +294,7 @@ private fun DirectoryContent(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (dirs.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { DateHeader("Папки") }
+                item(span = { GridItemSpan(maxLineSpan) }) { DateHeader(stringResource(R.string.section_folders)) }
                 items(dirs, key = { it.id }) { item ->
                     FileGridItem(
                         file = item,
@@ -304,7 +306,7 @@ private fun DirectoryContent(
                 }
             }
             if (normalFiles.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { DateHeader("Файлы") }
+                item(span = { GridItemSpan(maxLineSpan) }) { DateHeader(stringResource(R.string.section_files)) }
                 items(normalFiles, key = { it.id }) { item ->
                     FileGridItem(
                         file = item,
@@ -319,7 +321,7 @@ private fun DirectoryContent(
     } else {
         LazyColumn(Modifier.fillMaxSize()) {
             if (dirs.isNotEmpty()) {
-                item(key = "header_dirs") { DateHeader("Папки") }
+                item(key = "header_dirs") { DateHeader(stringResource(R.string.section_folders)) }
                 items(dirs, key = { it.id }) { item ->
                     FileListRow(
                         file = item,
@@ -330,7 +332,7 @@ private fun DirectoryContent(
                 }
             }
             if (normalFiles.isNotEmpty()) {
-                item(key = "header_files") { DateHeader("Файлы") }
+                item(key = "header_files") { DateHeader(stringResource(R.string.section_files)) }
                 items(normalFiles, key = { it.id }) { item ->
                     FileListRow(
                         file = item,
@@ -394,11 +396,12 @@ private fun CategoryContent(
     }
 }
 
+@Composable
 private fun titleForDirectory(dir: File): String {
     val root = Environment.getExternalStorageDirectory()
     return when (dir.absolutePath) {
-        root.absolutePath -> "Хранилище"
-        File(root, "Downloads").absolutePath -> "Загрузки"
-        else -> dir.name.ifEmpty { "Хранилище" }
+        root.absolutePath -> stringResource(R.string.overview_storage)
+        File(root, Environment.DIRECTORY_DOWNLOADS).absolutePath -> stringResource(R.string.overview_downloads)
+        else -> dir.name.ifEmpty { stringResource(R.string.overview_storage) }
     }
 }

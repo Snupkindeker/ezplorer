@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.snupkindeker.ezplorer.data.FileItem
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @Composable
 fun RenameDialog(
@@ -16,13 +18,13 @@ fun RenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Переименовать") },
+        title = { Text(stringResource(R.string.rename_title)) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                label = { Text("Новое имя") },
+                label = { Text(stringResource(R.string.rename_new_name)) },
                 modifier = Modifier.fillMaxWidth()
             )
         },
@@ -33,11 +35,11 @@ fun RenameDialog(
                         name.trim() != file.name &&
                         !name.contains('/')
             ) {
-                Text("Переименовать")
+                Text(stringResource(R.string.rename_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

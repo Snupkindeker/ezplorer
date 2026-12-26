@@ -13,6 +13,8 @@ import com.snupkindeker.ezplorer.util.copyPathsToClipboard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 sealed class PendingFileOperation {
     data class Move(val items: List<FileItem>) : PendingFileOperation()
@@ -60,14 +62,14 @@ class SelectionActionController(
 
     fun rename(items: List<FileItem>) {
         val item = items.singleOrNull()
-        if (item == null) Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
+        if (item == null) Toast.makeText(context, context.getString(R.string.toast_choose_one_file), Toast.LENGTH_SHORT).show()
         else renameTarget = item
     }
 
     fun openWith(items: List<FileItem>) {
         val item = items.singleOrNull()
         if (item == null) {
-            Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_choose_one_file), Toast.LENGTH_SHORT).show()
             return
         }
         FileOpener.openFileWithChooser(context, item)
@@ -75,7 +77,7 @@ class SelectionActionController(
 
     fun details(items: List<FileItem>) {
         val item = items.singleOrNull()
-        if (item == null) Toast.makeText(context, "Выберите один файл", Toast.LENGTH_SHORT).show()
+        if (item == null) Toast.makeText(context, context.getString(R.string.toast_choose_one_file), Toast.LENGTH_SHORT).show()
         else detailsTarget = item
     }
 
@@ -87,7 +89,7 @@ class SelectionActionController(
     fun extractArchives(items: List<FileItem>) {
         val archives = items.filter { ArchiveManager.isArchive(it) }
         if (archives.isEmpty()) {
-            Toast.makeText(context, "Среди выбранного нет архивов", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_no_archives_selected), Toast.LENGTH_SHORT).show()
             return
         }
         extractRequest = ExtractRequest(archives = archives)
@@ -108,7 +110,7 @@ class SelectionActionController(
                 clearSelection()
                 onRefresh()
             } else {
-                Toast.makeText(context, "Не удалось переименовать", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_rename_failed), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -123,9 +125,9 @@ class SelectionActionController(
                 is PendingFileOperation.Copy -> repository.copyFiles(op.items, dest)
             }
             if (result.failed > 0) {
-                Toast.makeText(context, "Не удалось: ${result.failed}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_failed_count, result.failed), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Готово", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_done), Toast.LENGTH_SHORT).show()
             }
             onRefresh()
         }
@@ -140,15 +142,15 @@ class SelectionActionController(
             else "$name.${format.extension}"
             val dest = File(req.parentDir, cleanName)
             val sources = req.items.map { File(it.path) }
-            val result = ArchiveManager.createArchive(sources, dest, format, password)
+            val result = ArchiveManager.createArchive(context, sources, dest, format, password)
             if (result.isFailure) {
                 Toast.makeText(
                     context,
-                    result.exceptionOrNull()?.message ?: "Ошибка создания архива",
+                    result.exceptionOrNull()?.message ?: context.getString(R.string.archive_error_create),
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                Toast.makeText(context, "Архив создан", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_archive_created), Toast.LENGTH_SHORT).show()
             }
             onRefresh()
         }
@@ -180,6 +182,7 @@ class SelectionActionController(
                 else File(dest, item.name.substringBeforeLast('.')).apply { mkdirs() }
 
                 val result = ArchiveManager.extractArchive(
+                    context,
                     File(item.path),
                     baseDest,
                     req.password
@@ -205,11 +208,11 @@ class SelectionActionController(
                 if (failed > 0) {
                     Toast.makeText(
                         context,
-                        lastError ?: "Не удалось извлечь: $failed",
+                        lastError ?: context.getString(R.string.toast_extract_failed_count, failed),
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
-                    Toast.makeText(context, "Извлечено", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.toast_extracted), Toast.LENGTH_SHORT).show()
                 }
                 onRefresh()
             }
@@ -243,8 +246,8 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     controller.pendingOperation?.let { op ->
         val isMove = op is PendingFileOperation.Move
         FolderPickerDialog(
-            title = if (isMove) "Переместить в..." else "Копировать в...",
-            confirmLabel = if (isMove) "Переместить" else "Копировать",
+            title = if (isMove) stringResource(R.string.action_move) else stringResource(R.string.action_copy_to),
+            confirmLabel = if (isMove) stringResource(R.string.move_confirm) else stringResource(R.string.copy_confirm),
             onDismiss = controller::dismissPending,
             onFolderSelected = controller::confirmPendingFolder
         )
@@ -277,8 +280,8 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     controller.extractRequest?.let { req ->
         if (req.destination == null) {
             FolderPickerDialog(
-                title = "Извлечь в...",
-                confirmLabel = "Извлечь",
+                title = stringResource(R.string.action_extract),
+                confirmLabel = stringResource(R.string.extract_confirm),
                 onDismiss = controller::dismissExtract,
                 onFolderSelected = controller::confirmExtractFolder
             )

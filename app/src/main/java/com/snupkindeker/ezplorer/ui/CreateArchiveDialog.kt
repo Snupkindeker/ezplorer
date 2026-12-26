@@ -6,10 +6,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.util.CreateArchiveFormat
+import com.snupkindeker.ezplorer.R
 
 @Composable
 fun CreateArchiveDialog(
@@ -28,13 +30,13 @@ fun CreateArchiveDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Добавить в архив") },
+        title = { Text(stringResource(R.string.action_add_to_archive)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Имя архива") },
+                    label = { Text(stringResource(R.string.create_archive_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -43,7 +45,7 @@ fun CreateArchiveDialog(
                         onClick = { expanded = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Формат: ${format.label}")
+                        Text(stringResource(R.string.create_archive_format, format.label))
                     }
                     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                         CreateArchiveFormat.entries.forEach { f ->
@@ -67,15 +69,15 @@ fun CreateArchiveDialog(
                         enabled = passwordSupported
                     )
                     Text(
-                        text = if (passwordSupported) "Задать пароль"
-                        else "Пароль поддерживается только для ZIP и 7z"
+                        text = if (passwordSupported) stringResource(R.string.archive_password_set)
+                        else stringResource(R.string.archive_password_only_zip_7z)
                     )
                 }
                 if (usePassword && passwordSupported) {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Пароль") },
+                        label = { Text(stringResource(R.string.archive_password_label)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -98,8 +100,8 @@ fun CreateArchiveDialog(
                 },
                 enabled = name.trim().isNotEmpty() &&
                         (!usePassword || !passwordSupported || password.isNotEmpty())
-            ) { Text("Создать") }
+            ) { Text(stringResource(R.string.create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.back)) } }
     )
 }

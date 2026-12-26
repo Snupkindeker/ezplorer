@@ -12,6 +12,7 @@
     <string name="view_list">Vue liste</string>
     <string name="view_grid">Vue grille</string>
     <string name="clear">Effacer</string>
+    <string name="open">Ouvrir</string>
     <string name="cancel">Annuler</string>
     <string name="delete">Supprimer</string>
     <string name="rename">Renommer</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">Erreur de création de l\'archive</string>
     <string name="archive_error_unsupported">Format non pris en charge</string>
     <string name="archive_error_open">Impossible d\'ouvrir l\'archive</string>
+    <string name="archive_password_set">Définir le mot de passe</string>
     <string name="toast_choose_one_file">Choisissez un fichier</string>
     <string name="toast_no_archives_selected">Aucune archive dans la sélection</string>
     <string name="toast_rename_failed">Échec du renommage</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">Mo</string>
     <string name="size_unit_gb">Go</string>
     <string name="size_unit_tb">To</string>
+    <string name="archive_password_label">Mot de passe</string>
+    <string name="archive_password_required">L\'archive est protégée par mot de passe</string>
+    <string name="archive_password_only_zip_7z">Le mot de passe n\'est pris en charge que pour ZIP et 7z</string>
+    <string name="date_today">Aujourd\'hui</string>
+    <string name="date_yesterday">Hier</string>
+    <string name="date_this_week">Cette semaine</string>
+    <string name="date_this_month">Ce mois-ci</string>
 </resources>

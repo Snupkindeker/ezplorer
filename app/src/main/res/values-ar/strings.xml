@@ -12,6 +12,7 @@
     <string name="view_list">عرض قائمة</string>
     <string name="view_grid">عرض شبكة</string>
     <string name="clear">مسح</string>
+    <string name="open">فتح</string>
     <string name="cancel">إلغاء</string>
     <string name="delete">حذف</string>
     <string name="rename">إعادة تسمية</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">خطأ في إنشاء الأرشيف</string>
     <string name="archive_error_unsupported">التنسيق غير مدعوم</string>
     <string name="archive_error_open">تعذر فتح الأرشيف</string>
+    <string name="archive_password_set">تعيين كلمة المرور</string>
     <string name="toast_choose_one_file">اختر ملفًا واحدًا</string>
     <string name="toast_no_archives_selected">لا توجد أرشيفات بين العناصر المحددة</string>
     <string name="toast_rename_failed">تعذرت إعادة التسمية</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">كلمة المرور</string>
+    <string name="archive_password_required">الأرشيف محمي بكلمة مرور</string>
+    <string name="archive_password_only_zip_7z">كلمة المرور مدعومة فقط لـ ZIP و7z</string>
+    <string name="date_today">اليوم</string>
+    <string name="date_yesterday">أمس</string>
+    <string name="date_this_week">هذا الأسبوع</string>
+    <string name="date_this_month">هذا الشهر</string>
 </resources>

@@ -18,6 +18,7 @@
     <string name="view_list">Вид списком</string>
     <string name="view_grid">Вид сеткой</string>
     <string name="clear">Очистить</string>
+    <string name="open">Открыть</string>
     <string name="cancel">Отмена</string>
     <string name="delete">Удалить</string>
     <string name="rename">Переименовать</string>
@@ -113,13 +114,17 @@
     <string name="create_archive_name">Имя архива</string>
     <string name="create_archive_format">Формат: %1$s</string>
     <string name="create_archive_create">Создать</string>
-    <string name="archive_error_password">Архив защищён паролем — не поддерживается</string>
+    <string name="archive_error_password">Неверный пароль</string>
     <string name="archive_error_rar">Ошибка RAR</string>
     <string name="archive_error_7z">Ошибка 7z</string>
     <string name="archive_error_extract">Ошибка извлечения</string>
     <string name="archive_error_create">Ошибка создания архива</string>
     <string name="archive_error_unsupported">Формат не поддерживается</string>
     <string name="archive_error_open">Не удалось открыть архив</string>
+    <string name="archive_password_label">Пароль</string>
+    <string name="archive_password_required">Архив защищён паролем</string>
+    <string name="archive_password_only_zip_7z">Пароль поддерживается только для ZIP и 7z</string>
+    <string name="archive_password_set">Задать пароль</string>
 
     <!-- Тосты -->
     <string name="toast_choose_one_file">Выберите один файл</string>
@@ -210,4 +215,10 @@
     <string name="size_unit_mb">МБ</string>
     <string name="size_unit_gb">ГБ</string>
     <string name="size_unit_tb">ТБ</string>
+
+    <!-- Временные группы в «Недавние» -->
+    <string name="date_today">Сегодня</string>
+    <string name="date_yesterday">Вчера</string>
+    <string name="date_this_week">На этой неделе</string>
+    <string name="date_this_month">В этом месяце</string>
 </resources>

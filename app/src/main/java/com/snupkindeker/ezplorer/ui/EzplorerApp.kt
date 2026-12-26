@@ -16,7 +16,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.FileOpener
@@ -155,20 +157,20 @@ fun EzplorerApp(settingsRepository: SettingsRepository) {
                     NavigationBarItem(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Rounded.History, contentDescription = "Недавние") },
-                        label = { Text("Недавние") }
+                        icon = { Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.tab_recent)) },
+                        label = { Text(stringResource(R.string.tab_recent)) }
                     )
                     NavigationBarItem(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Rounded.Explore, contentDescription = "Обзор") },
-                        label = { Text("Обзор") }
+                        icon = { Icon(Icons.Rounded.Explore, contentDescription = stringResource(R.string.tab_overview)) },
+                        label = { Text(stringResource(R.string.tab_overview)) }
                     )
                     NavigationBarItem(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Rounded.Search, contentDescription = "Поиск") },
-                        label = { Text("Поиск") }
+                        icon = { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.tab_search)) },
+                        label = { Text(stringResource(R.string.tab_search)) }
                     )
                 }
             }

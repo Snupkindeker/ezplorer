@@ -12,6 +12,7 @@
     <string name="view_list">सूची दृश्य</string>
     <string name="view_grid">ग्रिड दृश्य</string>
     <string name="clear">साफ़ करें</string>
+    <string name="open">खोलें</string>
     <string name="cancel">रद्द करें</string>
     <string name="delete">हटाएँ</string>
     <string name="rename">नाम बदलें</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">संग्रह बनाने में त्रुटि</string>
     <string name="archive_error_unsupported">प्रारूप समर्थित नहीं</string>
     <string name="archive_error_open">संग्रह खोल नहीं सका</string>
+    <string name="archive_password_set">पासवर्ड सेट करें</string>
     <string name="toast_choose_one_file">एक फ़ाइल चुनें</string>
     <string name="toast_no_archives_selected">चयन में कोई संग्रह नहीं</string>
     <string name="toast_rename_failed">नाम बदलना विफल</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">पासवर्ड</string>
+    <string name="archive_password_required">संग्रह पासवर्ड से सुरक्षित है</string>
+    <string name="archive_password_only_zip_7z">पासवर्ड केवल ZIP और 7z के लिए समर्थित है</string>
+    <string name="date_today">आज</string>
+    <string name="date_yesterday">कल</string>
+    <string name="date_this_week">इस सप्ताह</string>
+    <string name="date_this_month">इस महीने</string>
 </resources>

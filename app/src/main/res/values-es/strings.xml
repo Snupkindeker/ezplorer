@@ -12,6 +12,7 @@
     <string name="view_list">Vista de lista</string>
     <string name="view_grid">Vista de cuadrícula</string>
     <string name="clear">Borrar</string>
+    <string name="open">Abrir</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
     <string name="rename">Renombrar</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">Error al crear el archivo comprimido</string>
     <string name="archive_error_unsupported">Formato no compatible</string>
     <string name="archive_error_open">No se pudo abrir el archivo comprimido</string>
+    <string name="archive_password_set">Establecer contraseña</string>
     <string name="toast_choose_one_file">Elige un archivo</string>
     <string name="toast_no_archives_selected">No hay archivos comprimidos en la selección</string>
     <string name="toast_rename_failed">No se pudo renombrar</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">Contraseña</string>
+    <string name="archive_password_required">El archivo está protegido con contraseña</string>
+    <string name="archive_password_only_zip_7z">La contraseña solo es compatible con ZIP y 7z</string>
+    <string name="date_today">Hoy</string>
+    <string name="date_yesterday">Ayer</string>
+    <string name="date_this_week">Esta semana</string>
+    <string name="date_this_month">Este mes</string>
 </resources>

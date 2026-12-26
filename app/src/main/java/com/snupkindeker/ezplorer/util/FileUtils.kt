@@ -4,22 +4,29 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-fun formatFileSize(bytes: Long): String {
-    if (bytes < 0) return "—"
-    val units = arrayOf("Б", "КБ", "МБ", "ГБ", "ТБ")
+fun formatFileSize(context: Context, bytes: Long): String {
+    if (bytes < 0) return context.getString(R.string.details_empty_value)
+    val units = listOf(
+        context.getString(R.string.size_unit_b),
+        context.getString(R.string.size_unit_kb),
+        context.getString(R.string.size_unit_mb),
+        context.getString(R.string.size_unit_gb),
+        context.getString(R.string.size_unit_tb)
+    )
     var value = bytes.toDouble()
-    var unitIndex = 0
-    while (value >= 1024 && unitIndex < units.size - 1) {
-        value /= 1024
-        unitIndex++
+    var i = 0
+    while (value >= 1024 && i < units.lastIndex) {
+        value /= 1024; i++
     }
-    return if (unitIndex == 0) "$bytes ${units[0]}"
-    else String.format(Locale.US, "%.2f %s", value, units[unitIndex])
+    return if (i == 0) "$bytes ${units[0]}"
+    else String.format(Locale.US, "%.2f %s", value, units[i])
 }
 
 fun formatDateTime(millis: Long): String {
@@ -33,8 +40,8 @@ fun copyPathsToClipboard(context: Context, files: List<FileItem>) {
     clipboard.setPrimaryClip(ClipData.newPlainText("Пути файлов", text))
     Toast.makeText(
         context,
-        if (files.size == 1) "Путь скопирован в буфер обмена"
-        else "Пути скопированы в буфер обмена",
+        if (files.size == 1) context.getString(R.string.toast_path_copied)
+        else context.getString(R.string.toast_paths_copied),
         Toast.LENGTH_SHORT
     ).show()
 }

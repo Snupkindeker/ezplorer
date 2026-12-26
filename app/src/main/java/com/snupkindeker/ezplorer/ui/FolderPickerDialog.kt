@@ -21,6 +21,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
 import java.io.File
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @Composable
 fun FolderPickerDialog(
@@ -78,7 +80,7 @@ fun FolderPickerDialog(
                             onDismiss()
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.titleMedium)
@@ -103,7 +105,7 @@ fun FolderPickerDialog(
                         isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
                         folders.isEmpty() -> Text(
-                            text = "Нет папок",
+                            text = stringResource(R.string.folder_picker_no_folders),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.align(Alignment.Center)
                         )
@@ -143,7 +145,7 @@ fun FolderPickerDialog(
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text("Отмена") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = { onFolderSelected(currentDir) }) {
                         Text(confirmLabel)

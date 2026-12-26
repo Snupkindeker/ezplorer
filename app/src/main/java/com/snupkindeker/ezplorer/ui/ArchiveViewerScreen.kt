@@ -1,5 +1,7 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.annotation.SuppressLint
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,8 +12,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.util.ArchiveEntry
 import com.snupkindeker.ezplorer.util.ArchiveManager
@@ -35,12 +39,13 @@ fun ArchiveViewerScreen(
     var wrongPassword by remember { mutableStateOf(false) }
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     fun load(pwd: String?) {
         scope.launch {
             isLoading = true
             error = null
-            when (val result = ArchiveManager.openArchive(File(archiveFile.path), pwd)) {
+            when (val result = ArchiveManager.openArchive(context, File(archiveFile.path), pwd)) {
                 is ArchiveOpenResult.Success -> {
                     entries = result.entries
                     passwordRequired = false
@@ -67,7 +72,8 @@ fun ArchiveViewerScreen(
                 title = { Text(archiveFile.name) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
+                            R.string.back))
                     }
                 }
             )
@@ -81,7 +87,7 @@ fun ArchiveViewerScreen(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
-                        Text("Извлечь в...")
+                        Text(stringResource(R.string.action_extract))
                     }
                 }
             }
@@ -110,7 +116,7 @@ fun ArchiveViewerScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (!entry.isDirectory) {
-                                Text(formatFileSize(entry.size), style = MaterialTheme.typography.bodySmall)
+                                Text(formatFileSize(context, entry.size), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -123,13 +129,13 @@ fun ArchiveViewerScreen(
         var pwd by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showPasswordDialog = false },
-            title = { Text(if (wrongPassword) "Неверный пароль" else "Архив защищён паролем") },
+            title = { Text(if (wrongPassword) stringResource(R.string.archive_error_password) else stringResource(R.string.archive_password_required)) },
             text = {
                 OutlinedTextField(
                     value = pwd,
                     onValueChange = { pwd = it },
                     singleLine = true,
-                    label = { Text("Пароль") },
+                    label = { Text(stringResource(R.string.archive_password_label)) },
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
                 )
             },
@@ -138,21 +144,22 @@ fun ArchiveViewerScreen(
                     showPasswordDialog = false
                     password = pwd
                     load(pwd)
-                }) { Text("Открыть") }
+                }) { Text(stringResource(R.string.open)) }
             },
-            dismissButton = { TextButton(onClick = { showPasswordDialog = false }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { showPasswordDialog = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
     if (showFolderPicker) {
         FolderPickerDialog(
-            title = "Извлечь в...",
-            confirmLabel = "Извлечь",
+            title = stringResource(R.string.action_extract),
+            confirmLabel = stringResource(R.string.extract_confirm),
             onDismiss = { showFolderPicker = false },
             onFolderSelected = { dest ->
                 showFolderPicker = false
                 scope.launch {
                     val result = ArchiveManager.extractArchive(
+                        context,
                         File(archiveFile.path),
                         dest,
                         password

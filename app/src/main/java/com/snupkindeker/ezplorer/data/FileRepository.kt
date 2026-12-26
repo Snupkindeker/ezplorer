@@ -72,7 +72,7 @@ class FileRepository(private val context: Context) {
                         mimeType      = mime,
                         size          = child.length(),
                         dateModified  = child.lastModified() / 1000L,
-                        fileTypeLabel = FileTypeFormatter.format(mime, name),
+                        fileTypeLabel = FileTypeFormatter.format(context, mime, name),
                         isDirectory   = false
                     )
                 }
@@ -112,7 +112,7 @@ class FileRepository(private val context: Context) {
                         mimeType      = mime,
                         size          = child.length(),
                         dateModified  = child.lastModified() / 1000L,
-                        fileTypeLabel = FileTypeFormatter.format(mime, name),
+                        fileTypeLabel = FileTypeFormatter.format(context, mime, name),
                         isDirectory   = false
                     )
                 }
@@ -179,7 +179,7 @@ class FileRepository(private val context: Context) {
                                 mimeType      = mime,
                                 size          = child.length(),
                                 dateModified  = child.lastModified() / 1000L,
-                                fileTypeLabel = FileTypeFormatter.format(mime, name),
+                                fileTypeLabel = FileTypeFormatter.format(context, mime, name),
                                 isDirectory   = false
                             )
                             if (categoryExts == null || FileTypeUtils.matchesExtensions(item.name, categoryExts)) {
@@ -198,7 +198,7 @@ class FileRepository(private val context: Context) {
                                 mimeType      = mime,
                                 size          = child.length(),
                                 dateModified  = child.lastModified() / 1000L,
-                                fileTypeLabel = FileTypeFormatter.format(mime, name),
+                                fileTypeLabel = FileTypeFormatter.format(context, mime, name),
                                 isDirectory   = false
                             )
                             if (categoryExts == null || FileTypeUtils.matchesExtensions(item.name, categoryExts)) {

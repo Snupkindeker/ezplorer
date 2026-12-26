@@ -14,15 +14,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectionTopBar(count: Int, onClose: () -> Unit) {
     TopAppBar(
-        title = { Text("$count выбрано") },
+        title = { Text(stringResource(R.string.selected_count, count)) },
         navigationIcon = {
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, contentDescription = "Отменить выбор")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_selection))
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -63,19 +65,19 @@ fun SelectionActionBar(
             SelectionActionButton(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Rounded.IosShare,
-                label = "Отправить",
+                label = stringResource(R.string.action_share),
                 onClick = onShare
             )
             SelectionActionButton(
                 modifier = Modifier.weight(1f),
                 icon = Icons.AutoMirrored.Rounded.DriveFileMove,
-                label = "Переместить",
+                label = stringResource(R.string.action_move),
                 onClick = onMove
             )
             SelectionActionButton(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Rounded.Delete,
-                label = "Удалить",
+                label = stringResource(R.string.action_delete),
                 onClick = onDelete
             )
             Box(
@@ -85,7 +87,7 @@ fun SelectionActionBar(
                 SelectionActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     icon = Icons.Rounded.MoreVert,
-                    label = "Ещё",
+                    label = stringResource(R.string.action_more),
                     onClick = { showMore = true }
                 )
                 DropdownMenu(
@@ -93,35 +95,35 @@ fun SelectionActionBar(
                     onDismissRequest = { showMore = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Копировать в буфер обмена") },
+                        text = { Text(stringResource(R.string.action_copy_path)) },
                         onClick = { showMore = false; onCopyPath() }
                     )
                     DropdownMenuItem(
-                        text = { Text("Копировать в...") },
+                        text = { Text(stringResource(R.string.action_copy_to)) },
                         onClick = { showMore = false; onCopyTo() }
                     )
                     DropdownMenuItem(
-                        text = { Text("Переименовать") },
+                        text = { Text(stringResource(R.string.action_rename)) },
                         onClick = { showMore = false; onRename() }
                     )
                     DropdownMenuItem(
-                        text = { Text("Открыть в другом приложении") },
+                        text = { Text(stringResource(R.string.action_open_with)) },
                         onClick = { showMore = false; onOpenWith() }
                     )
                     DropdownMenuItem(
-                        text = { Text("Сведения") },
+                        text = { Text(stringResource(R.string.action_details)) },
                         onClick = { showMore = false; onDetails() }
                     )
 
                     if (showExtractAction) {
                         DropdownMenuItem(
-                            text = { Text("Извлечь в...") },
+                            text = { Text(stringResource(R.string.action_extract)) },
                             onClick = { showMore = false; onExtract() }
                         )
                     }
                     if (showArchiveActions) {
                         DropdownMenuItem(
-                            text = { Text("Добавить в архив") },
+                            text = { Text(stringResource(R.string.action_add_to_archive)) },
                             onClick = { showMore = false; onAddToArchive() }
                         )
                     }
@@ -154,20 +156,20 @@ private fun SelectionActionButton(
 fun DeleteConfirmDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Удалить?") },
+        title = { Text(stringResource(R.string.delete_dialog_title)) },
         text = {
             Text(
-                if (count == 1) "Удалить выбранный файл?"
-                else "Удалить выбранные файлы ($count)?"
+                if (count == 1) stringResource(R.string.delete_dialog_single)
+                else stringResource(R.string.delete_dialog_multi, count)
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Удалить", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

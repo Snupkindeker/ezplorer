@@ -1,13 +1,16 @@
 package com.snupkindeker.ezplorer.data
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("Системная"),
-    LIGHT("Светлая"),
-    DARK("Тёмная")
+import androidx.annotation.StringRes
+import com.snupkindeker.ezplorer.R
+
+enum class ThemeMode(@StringRes val labelRes: Int) {
+    SYSTEM(R.string.theme_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark)
 }
 
 data class AccentPreset(
-    val name: String,
+    @StringRes val nameRes: Int,
     val argb: Long
 )
 
@@ -26,13 +29,13 @@ data class AppSettings(
 )
 
 val DEFAULT_ACCENTS = listOf(
-    AccentPreset("Лаванда",      0xFFB388FF),
-    AccentPreset("Мягкий синий", 0xFF8AB4F8),
-    AccentPreset("Мята",         0xFF80CBC4),
-    AccentPreset("Шалфей",       0xFFA5D6A7),
-    AccentPreset("Персик",       0xFFFFAB91),
-    AccentPreset("Роза",         0xFFF48FB1),
-    AccentPreset("Янтарь",       0xFFFFD54F)
+    AccentPreset(R.string.accent_lavender, 0xFFB388FF),
+    AccentPreset(R.string.accent_soft_blue, 0xFF8AB4F8),
+    AccentPreset(R.string.accent_mint, 0xFF80CBC4),
+    AccentPreset(R.string.accent_sage, 0xFFA5D6A7),
+    AccentPreset(R.string.accent_peach, 0xFFFFAB91),
+    AccentPreset(R.string.accent_rose, 0xFFF48FB1),
+    AccentPreset(R.string.accent_amber, 0xFFFFD54F)
 )
 
 val DEFAULT_CATEGORIES = listOf(

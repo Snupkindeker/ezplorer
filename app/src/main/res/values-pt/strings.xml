@@ -12,6 +12,7 @@
     <string name="view_list">Visualização em lista</string>
     <string name="view_grid">Visualização em grade</string>
     <string name="clear">Limpar</string>
+    <string name="open">Abrir</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Excluir</string>
     <string name="rename">Renomear</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">Erro ao criar arquivo compactado</string>
     <string name="archive_error_unsupported">Formato não suportado</string>
     <string name="archive_error_open">Não foi possível abrir o arquivo compactado</string>
+    <string name="archive_password_set">Definir senha</string>
     <string name="toast_choose_one_file">Escolha um arquivo</string>
     <string name="toast_no_archives_selected">Nenhum arquivo compactado na seleção</string>
     <string name="toast_rename_failed">Falha ao renomear</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">Senha</string>
+    <string name="archive_password_required">O arquivo está protegido por senha</string>
+    <string name="archive_password_only_zip_7z">A senha só é suportada para ZIP e 7z</string>
+    <string name="date_today">Hoje</string>
+    <string name="date_yesterday">Ontem</string>
+    <string name="date_this_week">Esta semana</string>
+    <string name="date_this_month">Este mês</string>
 </resources>

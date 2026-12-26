@@ -12,6 +12,7 @@
     <string name="view_list">リスト表示</string>
     <string name="view_grid">グリッド表示</string>
     <string name="clear">クリア</string>
+    <string name="open">開く</string>
     <string name="cancel">キャンセル</string>
     <string name="delete">削除</string>
     <string name="rename">名前を変更</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">アーカイブ作成エラー</string>
     <string name="archive_error_unsupported">形式は非対応です</string>
     <string name="archive_error_open">アーカイブを開けませんでした</string>
+    <string name="archive_password_set">パスワードを設定</string>
     <string name="toast_choose_one_file">ファイルを 1 つ選択してください</string>
     <string name="toast_no_archives_selected">選択内容にアーカイブがありません</string>
     <string name="toast_rename_failed">名前を変更できませんでした</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">パスワード</string>
+    <string name="archive_password_required">アーカイブはパスワードで保護されています</string>
+    <string name="archive_password_only_zip_7z">パスワードは ZIP と 7z でのみサポートされています</string>
+    <string name="date_today">今日</string>
+    <string name="date_yesterday">昨日</string>
+    <string name="date_this_week">今週</string>
+    <string name="date_this_month">今月</string>
 </resources>

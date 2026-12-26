@@ -7,6 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @Composable
 fun PermissionScreen(onRequestPermission: () -> Unit) {
@@ -18,19 +20,19 @@ fun PermissionScreen(onRequestPermission: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "ezplorer",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Для отображения файлов необходимо разрешение на доступ к медиафайлам устройства",
+            text = stringResource(R.string.permission_message),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
         Button(onClick = onRequestPermission) {
-            Text("Разрешить доступ")
+            Text(stringResource(R.string.permission_grant))
         }
     }
 }

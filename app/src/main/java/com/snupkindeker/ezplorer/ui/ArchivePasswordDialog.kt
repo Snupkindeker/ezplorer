@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @Composable
 fun ArchivePasswordDialog(
@@ -15,12 +17,12 @@ fun ArchivePasswordDialog(
     var password by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (wrong) "Неверный пароль" else "Архив защищён паролем") },
+        title = { Text(if (wrong) stringResource(R.string.archive_error_password) else stringResource(R.string.archive_password_required)) },
         text = {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Пароль") },
+                label = { Text(stringResource(R.string.archive_password_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
@@ -30,10 +32,10 @@ fun ArchivePasswordDialog(
             TextButton(
                 onClick = { onConfirm(password) },
                 enabled = password.isNotEmpty()
-            ) { Text("Открыть") }
+            ) { Text(stringResource(R.string.open)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

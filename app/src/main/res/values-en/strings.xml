@@ -12,6 +12,7 @@
     <string name="view_list">List view</string>
     <string name="view_grid">Grid view</string>
     <string name="clear">Clear</string>
+    <string name="open">Open</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="rename">Rename</string>
@@ -95,6 +96,8 @@
     <string name="archive_error_create">Archive creation error</string>
     <string name="archive_error_unsupported">Format not supported</string>
     <string name="archive_error_open">Could not open archive</string>
+    <string name="archive_password_only_zip_7z">Password is only supported for ZIP and 7z</string>
+    <string name="archive_password_set">Set password</string>
     <string name="toast_choose_one_file">Choose one file</string>
     <string name="toast_no_archives_selected">No archives in selection</string>
     <string name="toast_rename_failed">Rename failed</string>
@@ -174,4 +177,10 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">Password</string>
+    <string name="archive_password_required">Archive is password-protected</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_this_week">This week</string>
+    <string name="date_this_month">This month</string>
 </resources>

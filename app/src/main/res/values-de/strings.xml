@@ -12,6 +12,7 @@
     <string name="view_list">Listenansicht</string>
     <string name="view_grid">Rasteransicht</string>
     <string name="clear">Leeren</string>
+    <string name="open">Öffnen</string>
     <string name="cancel">Abbrechen</string>
     <string name="delete">Löschen</string>
     <string name="rename">Umbenennen</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">Fehler beim Erstellen des Archivs</string>
     <string name="archive_error_unsupported">Format wird nicht unterstützt</string>
     <string name="archive_error_open">Archiv konnte nicht geöffnet werden</string>
+    <string name="archive_password_set">Passwort festlegen</string>
     <string name="toast_choose_one_file">Eine Datei auswählen</string>
     <string name="toast_no_archives_selected">Keine Archive in der Auswahl</string>
     <string name="toast_rename_failed">Umbenennen fehlgeschlagen</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">Passwort</string>
+    <string name="archive_password_required">Archiv ist passwortgeschützt</string>
+    <string name="archive_password_only_zip_7z">Passwort wird nur für ZIP und 7z unterstützt</string>
+    <string name="date_today">Heute</string>
+    <string name="date_yesterday">Gestern</string>
+    <string name="date_this_week">Diese Woche</string>
+    <string name="date_this_month">Dieser Monat</string>
 </resources>

@@ -12,6 +12,7 @@
     <string name="view_list">목록 보기</string>
     <string name="view_grid">그리드 보기</string>
     <string name="clear">지우기</string>
+    <string name="open">열기</string>
     <string name="cancel">취소</string>
     <string name="delete">삭제</string>
     <string name="rename">이름 바꾸기</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">압축 파일 만들기 오류</string>
     <string name="archive_error_unsupported">지원되지 않는 형식</string>
     <string name="archive_error_open">압축 파일을 열 수 없음</string>
+    <string name="archive_password_set">비밀번호 설정</string>
     <string name="toast_choose_one_file">파일 하나를 선택하세요</string>
     <string name="toast_no_archives_selected">선택 항목에 압축 파일이 없음</string>
     <string name="toast_rename_failed">이름을 바꾸지 못함</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">비밀번호</string>
+    <string name="archive_password_required">아카이브가 비밀번호로 보호되어 있습니다</string>
+    <string name="archive_password_only_zip_7z">비밀번호는 ZIP 및 7z에서만 지원됩니다</string>
+    <string name="date_today">오늘</string>
+    <string name="date_yesterday">어제</string>
+    <string name="date_this_week">이번 주</string>
+    <string name="date_this_month">이번 달</string>
 </resources>

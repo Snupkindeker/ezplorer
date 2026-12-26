@@ -12,6 +12,7 @@
     <string name="view_list">清單檢視</string>
     <string name="view_grid">網格檢視</string>
     <string name="clear">清除</string>
+    <string name="open">開啟</string>
     <string name="cancel">取消</string>
     <string name="delete">刪除</string>
     <string name="rename">重新命名</string>
@@ -95,6 +96,7 @@
     <string name="archive_error_create">建立壓縮檔錯誤</string>
     <string name="archive_error_unsupported">不支援此格式</string>
     <string name="archive_error_open">無法開啟壓縮檔</string>
+    <string name="archive_password_set">設定密碼</string>
     <string name="toast_choose_one_file">請選擇一個檔案</string>
     <string name="toast_no_archives_selected">所選內容中沒有壓縮檔</string>
     <string name="toast_rename_failed">重新命名失敗</string>
@@ -174,4 +176,11 @@
     <string name="size_unit_mb">MB</string>
     <string name="size_unit_gb">GB</string>
     <string name="size_unit_tb">TB</string>
+    <string name="archive_password_label">密碼</string>
+    <string name="archive_password_required">壓縮檔受密碼保護</string>
+    <string name="archive_password_only_zip_7z">僅 ZIP 與 7z 支援密碼</string>
+    <string name="date_today">今天</string>
+    <string name="date_yesterday">昨天</string>
+    <string name="date_this_week">本週</string>
+    <string name="date_this_month">本月</string>
 </resources>

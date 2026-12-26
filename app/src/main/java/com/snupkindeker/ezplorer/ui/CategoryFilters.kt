@@ -1,13 +1,27 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.annotation.SuppressLint
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.OverviewCategory
+import com.snupkindeker.ezplorer.R
 
 object CategoryFilters {
     const val ALL_FILTER = "Все"
     const val OTHER_FILTER = "Другое"
 
     // ---------- Для встроенных категорий по названию (String) ----------
+
+    private fun builtinName(category: OverviewCategory): String = when (category.id) {
+        "documents" -> "Документы"
+        "images" -> "Изображения"
+        "videos" -> "Видео"
+        "music" -> "Музыка"
+        "archives" -> "Архивы"
+        "apk" -> "APK"
+        else -> category.title
+    }
 
     fun filtersFor(category: String): List<String> = when (category) {
         "Документы"   -> listOf(ALL_FILTER, "DOC", "XLS", "PDF", "PPT", OTHER_FILTER)
@@ -65,20 +79,16 @@ object CategoryFilters {
     // ---------- Для категорий из настроек (OverviewCategory) ----------
 
     fun filtersFor(category: OverviewCategory): List<String> {
-        if (category.isBuiltin) return filtersFor(category.title)
+        if (category.isBuiltin) return filtersFor(builtinName(category))
 
         val exts = category.extensions.map { it.uppercase() }.distinct()
         return if (exts.size <= 1) listOf(ALL_FILTER) + exts
         else listOf(ALL_FILTER) + exts + OTHER_FILTER
     }
 
-    fun apply(
-        files: List<FileItem>,
-        category: OverviewCategory,
-        filter: String
-    ): List<FileItem> {
+    fun apply(files: List<FileItem>, category: OverviewCategory, filter: String): List<FileItem> {
         if (filter == ALL_FILTER) return files
-        if (category.isBuiltin) return apply(files, category.title, filter)
+        if (category.isBuiltin) return apply(files, builtinName(category), filter)
 
         if (filter == OTHER_FILTER) {
             val standard = category.extensions.map { it.lowercase() }.toSet()

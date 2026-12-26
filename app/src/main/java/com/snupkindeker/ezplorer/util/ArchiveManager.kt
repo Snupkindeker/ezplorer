@@ -1,5 +1,6 @@
 package com.snupkindeker.ezplorer.util
 
+import android.content.Context
 import com.github.junrar.Archive
 import net.sf.sevenzipjbinding.*
 import net.sf.sevenzipjbinding.impl.RandomAccessFileInStream
@@ -23,6 +24,7 @@ import net.sf.sevenzipjbinding.IOutItem7z
 import java.io.*
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import com.snupkindeker.ezplorer.R
 
 sealed class ArchiveOpenResult {
     data class Success(val entries: List<ArchiveEntry>) : ArchiveOpenResult()
@@ -70,16 +72,16 @@ object ArchiveManager {
 
     // ---------- ЧТЕНИЕ ----------
 
-    suspend fun openArchive(file: File, password: String? = null): ArchiveOpenResult {
+    suspend fun openArchive(context: Context, file: File, password: String? = null): ArchiveOpenResult {
         val lower = file.name.lowercase()
         return when {
-            lower.endsWith(".rar") -> openRar(file, password)
-            lower.endsWith(".7z")  -> open7z(file, password)
-            else -> openZipOrTar(file, password)
+            lower.endsWith(".rar") -> openRar(context, file, password)
+            lower.endsWith(".7z")  -> open7z(context, file, password)
+            else -> openZipOrTar(context, file, password)
         }
     }
 
-    private fun openZipOrTar(file: File, password: String?): ArchiveOpenResult {
+    private fun openZipOrTar(context: Context, file: File, password: String?): ArchiveOpenResult {
         return try {
             val lower = file.name.lowercase()
             val entries = when {
@@ -90,7 +92,7 @@ object ArchiveManager {
             }
             ArchiveOpenResult.Success(entries)
         } catch (e: Exception) {
-            ArchiveOpenResult.Error(e.message ?: "Не удалось открыть архив")
+            ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_open))
         }
     }
 
@@ -129,7 +131,7 @@ object ArchiveManager {
         return result
     }
 
-    private fun openRar(file: File, password: String?): ArchiveOpenResult {
+    private fun openRar(context: Context, file: File, password: String?): ArchiveOpenResult {
         return try {
             val archive = Archive(file)
             val entries = archive.fileHeaders.map { header ->
@@ -143,11 +145,11 @@ object ArchiveManager {
             archive.close()
             ArchiveOpenResult.Success(entries)
         } catch (e: Exception) {
-            ArchiveOpenResult.Error(e.message ?: "Ошибка RAR")
+            ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_rar))
         }
     }
 
-    private fun open7z(file: File, password: String?): ArchiveOpenResult {
+    private fun open7z(context: Context, file: File, password: String?): ArchiveOpenResult {
         return try {
             val raf = RandomAccessFile(file, "r")
             val inStream = RandomAccessFileInStream(raf)
@@ -163,16 +165,16 @@ object ArchiveManager {
             if (e.message?.contains("password", true) == true) {
                 ArchiveOpenResult.PasswordRequired(wrong = password != null)
             } else {
-                ArchiveOpenResult.Error(e.message ?: "Ошибка 7z")
+                ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_7z))
             }
         } catch (e: Exception) {
-            ArchiveOpenResult.Error(e.message ?: "Ошибка 7z")
+            ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_7z))
         }
     }
 
     // ---------- ИЗВЛЕЧЕНИЕ ----------
 
-    suspend fun extractArchive(file: File, destination: File, password: String? = null): Result<Unit> {
+    suspend fun extractArchive(context: Context, file: File, destination: File, password: String? = null): Result<Unit> {
         return try {
             val lower = file.name.lowercase()
             when {
@@ -182,10 +184,10 @@ object ArchiveManager {
                 lower.endsWith(".tar") -> extractTar(file, destination, gzip = false, xz = false)
                 lower.endsWith(".rar") -> extractRar(file, destination, password)
                 lower.endsWith(".7z") -> extract7z(file, destination, password)
-                else -> Result.failure(Exception("Формат не поддерживается"))
+                else -> Result.failure(Exception(context.getString(R.string.archive_error_unsupported)))
             }
         } catch (e: Exception) {
-            Result.failure(Exception(e.message ?: "Ошибка извлечения"))
+            Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_extract)))
         }
     }
 
@@ -282,6 +284,7 @@ object ArchiveManager {
     // ---------- СОЗДАНИЕ ----------
 
     suspend fun createArchive(
+        context: Context,
         sources: List<File>,
         destination: File,
         format: CreateArchiveFormat,
@@ -297,15 +300,13 @@ object ArchiveManager {
             }
             Result.success(Unit)
         } catch (e: Exception) {
-            Result.failure(Exception(e.message ?: "Ошибка создания архива"))
+            Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_create)))
         }
     }
 
     private fun createZip(sources: List<File>, dest: File, password: String?) {
         val fos = FileOutputStream(dest)
         val zos: ZipOutputStream = if (password != null) {
-            // для простоты: стандартный ZipOutputStream без шифрования;
-            // для AES используйте ZipArchiveOutputStream + ZipEncryptor
             ZipOutputStream(fos)
         } else ZipOutputStream(fos)
 

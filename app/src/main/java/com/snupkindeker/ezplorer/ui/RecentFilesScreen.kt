@@ -22,6 +22,8 @@ import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.FileRepository
 import com.snupkindeker.ezplorer.util.FileOpener
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,13 +104,13 @@ fun RecentFilesScreen(
                 )
             } else {
                 TopAppBar(
-                    title = { Text("Недавние") },
+                    title = { Text(stringResource(R.string.tab_recent)) },
                     actions = {
                         IconButton(onClick = { isGrid = !isGrid }) {
                             Icon(
                                 imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
                                 else Icons.Default.GridView,
-                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
+                                contentDescription = if (isGrid) stringResource(R.string.view_list) else stringResource(R.string.view_grid)
                             )
                         }
                     },
@@ -146,7 +148,7 @@ fun RecentFilesScreen(
                 isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
                 files.isEmpty() -> Text(
-                    text = "Недавних файлов нет",
+                    text = stringResource(R.string.recent_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center)

@@ -27,20 +27,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.*
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
+import androidx.annotation.StringRes
 
-private data class CategoryIconChoice(val key: String, val label: String)
+private data class CategoryIconChoice(val key: String, @StringRes val labelRes: Int)
 
-private val categoryIconChoices = listOf(
-    CategoryIconChoice("folder", "Папка"),
-    CategoryIconChoice("document", "Документ"),
-    CategoryIconChoice("image", "Фото"),
-    CategoryIconChoice("video", "Видео"),
-    CategoryIconChoice("audio", "Аудио"),
-    CategoryIconChoice("archive", "Архив"),
-    CategoryIconChoice("apk", "APK"),
-    CategoryIconChoice("code", "Код"),
-    CategoryIconChoice("book", "Книга"),
-    CategoryIconChoice("star", "Звёздочка")
+@Composable
+private fun categoryIconChoices(): List<CategoryIconChoice> = listOf(
+    CategoryIconChoice("folder", R.string.settings_icon_folder),
+    CategoryIconChoice("document", R.string.settings_icon_document),
+    CategoryIconChoice("image", R.string.settings_icon_image),
+    CategoryIconChoice("video", R.string.settings_icon_video),
+    CategoryIconChoice("audio", R.string.settings_icon_audio),
+    CategoryIconChoice("archive", R.string.settings_icon_archive),
+    CategoryIconChoice("apk", R.string.settings_icon_apk),
+    CategoryIconChoice("code", R.string.settings_icon_code),
+    CategoryIconChoice("book", R.string.settings_icon_book),
+    CategoryIconChoice("star", R.string.settings_icon_star)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,10 +61,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Настройки") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -78,19 +82,19 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // ---------- ТЕМА ----------
-            SectionTitle("Тема оформления")
+            SectionTitle(stringResource(R.string.settings_theme_section))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
                         selected = settings.themeMode == mode,
                         onClick = { repository.setThemeMode(mode) },
-                        label = { Text(mode.label) }
+                        label = { Text(stringResource(mode.labelRes)) }
                     )
                 }
             }
 
             // ---------- АКЦЕНТ ----------
-            SectionTitle("Цвет акцента")
+            SectionTitle(stringResource(R.string.settings_accent_section))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -131,7 +135,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Rounded.Palette, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Выбрать свой цвет")
+                Text(stringResource(R.string.settings_custom_color))
             }
 
             // ---------- КАТЕГОРИИ ----------
@@ -139,15 +143,15 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SectionTitle("Категории на экране «Обзор»", Modifier.weight(1f))
+                SectionTitle(stringResource(R.string.settings_categories_section), Modifier.weight(1f))
                 TextButton(onClick = { repository.resetCategories() }) {
-                    Text("Сбросить")
+                    Text(stringResource(R.string.reset))
                 }
             }
 
             if (settings.categories.isEmpty()) {
                 Text(
-                    "Категорий нет. Добавьте свои или сбросьте по умолчанию.",
+                    stringResource(R.string.settings_no_categories),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -170,7 +174,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Добавить категорию")
+                Text(stringResource(R.string.settings_add_category))
             }
         }
     }
@@ -253,7 +257,7 @@ private fun CategoryRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Rounded.Delete,
-                    contentDescription = "Удалить",
+                    contentDescription = stringResource(R.string.settings_delete_category),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -282,7 +286,7 @@ private fun CustomColorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Свой цвет акцента") },
+        title = { Text(stringResource(R.string.settings_custom_color_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
@@ -303,10 +307,10 @@ private fun CustomColorDialog(
             TextButton(onClick = {
                 val argb = preview.toArgb().toLong() and 0xFFFFFFFFL
                 onConfirm(argb)
-            }) { Text("Применить") }
+            }) { Text(stringResource(R.string.apply)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -349,7 +353,7 @@ private fun AddCategoryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Новая категория") },
+        title = { Text(stringResource(R.string.settings_new_category_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -358,33 +362,36 @@ private fun AddCategoryDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Название") },
+                    label = { Text(stringResource(R.string.settings_category_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = extensionsText,
                     onValueChange = { extensionsText = it },
-                    label = { Text("Типы файлов (через запятую)") },
-                    placeholder = { Text("mp3, wav, flac") },
+                    label = { Text(stringResource(R.string.settings_category_extensions)) },
+                    placeholder = { Text(stringResource(R.string.settings_category_extensions_placeholder)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (parsed.isNotEmpty()) {
                     Text(
-                        "Расширения: ${parsed.joinToString(", ") { it.uppercase() }}",
+                        text = stringResource(
+                            id = R.string.settings_category_extensions_preview,
+                            parsed.joinToString(separator = ", ") { it.uppercase() }
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text("Иконка", style = MaterialTheme.typography.titleSmall)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    categoryIconChoices.chunked(2).forEach { rowItems ->
+                    categoryIconChoices().chunked(2).forEach { rowItems ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             rowItems.forEach { choice ->
                                 FilterChip(
                                     selected = selectedIcon == choice.key,
                                     onClick = { selectedIcon = choice.key },
-                                    label = { Text(choice.label) },
+                                    label = { Text(stringResource(choice.labelRes)) },
                                     leadingIcon = {
                                         Icon(
                                             imageVector = FileIconMapper.iconForCategory(choice.key),
@@ -406,10 +413,10 @@ private fun AddCategoryDialog(
             TextButton(
                 onClick = { onConfirm(title.trim(), selectedIcon, parsed) },
                 enabled = canConfirm
-            ) { Text("Добавить") }
+            ) { Text(stringResource(R.string.add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

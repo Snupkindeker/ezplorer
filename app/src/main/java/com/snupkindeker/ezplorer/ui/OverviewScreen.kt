@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.snupkindeker.ezplorer.data.OverviewCategory
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,10 +36,10 @@ fun OverviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Обзор") },
+                title = { Text(stringResource(R.string.tab_overview)) },
                 actions = {
                     IconButton(onClick = onSettingsClick) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Настройки")
+                        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -65,7 +67,7 @@ fun OverviewScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Spacer(Modifier.height(4.dp))
                 WideActionTile(
-                    title = "Загрузки",
+                    title = stringResource(R.string.overview_downloads),
                     icon = Icons.Rounded.Download,
                     tint = Color(0xFF4CAF50),
                     onClick = onDownloadsClick
@@ -74,7 +76,7 @@ fun OverviewScreen(
 
             item(span = { GridItemSpan(maxLineSpan) }) {
                 WideActionTile(
-                    title = "Хранилище",
+                    title = stringResource(R.string.overview_storage),
                     icon = Icons.Rounded.Storage,
                     tint = Color(0xFF7E57C2),
                     onClick = onStorageClick
@@ -108,13 +110,13 @@ private fun CategoryTile(
         ) {
             Icon(
                 imageVector = FileIconMapper.iconForCategory(category.iconKey),
-                contentDescription = category.title,
+                contentDescription = category.displayTitle(),
                 tint = FileIconMapper.colorForCategory(category.iconKey),
                 modifier = Modifier.size(38.dp)
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = category.title,
+                text = category.displayTitle(),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

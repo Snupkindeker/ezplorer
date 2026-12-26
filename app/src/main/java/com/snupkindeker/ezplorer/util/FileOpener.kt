@@ -8,8 +8,11 @@ import android.net.Uri
 import android.provider.Settings
 import android.webkit.MimeTypeMap
 import android.widget.Toast
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import java.io.File
 
@@ -20,34 +23,33 @@ object FileOpener {
 
         val actualFile = File(file.path)
         if (!actualFile.exists()) {
-            Toast.makeText(context, "Файл не найден", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_not_found), Toast.LENGTH_SHORT).show()
             return
         }
 
         val ext = actualFile.extension.lowercase()
 
-        // APK: на Android 8+ нужно разрешение «Установка неизвестных приложений»
-        if (ext == "apk") { // && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (!context.packageManager.canRequestPackageInstalls()) {
-                val settingsIntent = Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    "package:${context.packageName}".toUri()
-                ).apply {
-                    if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                try {
-                    context.startActivity(settingsIntent)
-                    Toast.makeText(
-                        context,
-                        "Разрешите установку приложений из этого источника и повторите",
-                        Toast.LENGTH_LONG
-                    ).show()
-                } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(context, "Не удалось открыть настройки", Toast.LENGTH_SHORT).show()
-                }
-                return
-            }
-        }
+//        if (ext == "apk") { // && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+//            if (!context.packageManager.canRequestPackageInstalls()) {
+//                val settingsIntent = Intent(
+//                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+//                    "package:${context.packageName}".toUri()
+//                ).apply {
+//                    if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+//                }
+//                try {
+//                    context.startActivity(settingsIntent)
+//                    Toast.makeText(
+//                        context,
+//                        "Разрешите установку приложений из этого источника и повторите",
+//                        Toast.LENGTH_LONG
+//                    ).show()
+//                } catch (_: ActivityNotFoundException) {
+//                    Toast.makeText(context, "Не удалось открыть настройки", Toast.LENGTH_SHORT).show()
+//                }
+//                return
+//            }
+//        }
 
         val mimeType = resolveMimeType(file, ext)
 
@@ -58,7 +60,7 @@ object FileOpener {
                 actualFile
             )
         } catch (_: IllegalArgumentException) {
-            Toast.makeText(context, "Не удалось получить доступ к файлу", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_access_failed), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -71,9 +73,9 @@ object FileOpener {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Нет приложения для открытия этого файла", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_no_apps_for_file), Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
-            Toast.makeText(context, "Не удалось открыть файл", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,7 +106,7 @@ object FileOpener {
         }
 
         if (uris.isEmpty()) {
-            Toast.makeText(context, "Нет файлов для отправки", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_no_files_to_share), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -127,14 +129,14 @@ object FileOpener {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
 
-        val chooser = Intent.createChooser(sendIntent, "Отправить файлы").apply {
+        val chooser = Intent.createChooser(sendIntent, context.getString(R.string.share_files_title)).apply {
             if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
         try {
             context.startActivity(chooser)
         } catch (_: Exception) {
-            Toast.makeText(context, "Не удалось открыть меню «Поделиться»", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_share_menu_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -143,7 +145,7 @@ object FileOpener {
 
         val actualFile = File(file.path)
         if (!actualFile.exists()) {
-            Toast.makeText(context, "Файл не найден", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_not_found), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -157,7 +159,7 @@ object FileOpener {
                 actualFile
             )
         } catch (_: IllegalArgumentException) {
-            Toast.makeText(context, "Не удалось получить доступ к файлу", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_access_failed), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -166,14 +168,14 @@ object FileOpener {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
 
-        val chooser = Intent.createChooser(viewIntent, "Открыть в приложении").apply {
+        val chooser = Intent.createChooser(viewIntent, context.getString(R.string.open_with_title)).apply {
             if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
         try {
             context.startActivity(chooser)
         } catch (_: Exception) {
-            Toast.makeText(context, "Нет приложений для открытия файла", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_no_apps_for_file), Toast.LENGTH_SHORT).show()
         }
     }
 

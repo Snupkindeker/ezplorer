@@ -38,6 +38,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 
 sealed class SearchScope {
     object Everywhere : SearchScope()
@@ -147,15 +149,15 @@ fun SearchScreen(
     }
 
     val title = when (scope) {
-        SearchScope.Everywhere -> "Поиск"
-        is SearchScope.Directory -> "Поиск: ${scope.dir.name}"
-        is SearchScope.Category -> "Поиск: ${scope.category.title}"
+        SearchScope.Everywhere -> stringResource(R.string.search_title_everywhere)
+        is SearchScope.Directory -> stringResource(R.string.search_title_folder, scope.dir.name)
+        is SearchScope.Category -> stringResource(R.string.search_title_category, scope.category.displayTitle())
     }
 
     val hint = when (scope) {
-        SearchScope.Everywhere -> "Введите имя файла или папки.\nМаска: *.mp3, photo_*.jpg, ??.txt"
-        is SearchScope.Directory -> "Поиск в папке «${scope.dir.name}».\nМаска: *.mp3, photo_*.jpg"
-        is SearchScope.Category -> "Поиск в категории «${scope.category.title}».\nМаска: *.mp3"
+        SearchScope.Everywhere -> stringResource(R.string.search_everywhere_hint)
+        is SearchScope.Directory -> stringResource(R.string.search_in_folder_hint)
+        is SearchScope.Category -> stringResource(R.string.search_in_category_hint)
     }
 
     Scaffold(
@@ -168,7 +170,7 @@ fun SearchScreen(
                     navigationIcon = {
                         if (onBack != null) {
                             IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                             }
                         }
                     },
@@ -177,7 +179,7 @@ fun SearchScreen(
                             Icon(
                                 imageVector = if (isGrid) Icons.AutoMirrored.Filled.List
                                 else Icons.Default.GridView,
-                                contentDescription = if (isGrid) "Вид списком" else "Вид сеткой"
+                                contentDescription = if (isGrid) stringResource(R.string.view_list) else stringResource(R.string.view_grid)
                             )
                         }
                     },
@@ -218,12 +220,12 @@ fun SearchScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    placeholder = { Text("Имя файла или маска, например *.mp3") },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Очистить")
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
                             }
                         }
                     },
@@ -255,14 +257,14 @@ fun SearchScreen(
                         CircularProgressIndicator()
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "Поиск...",
+                            text = stringResource(R.string.searching),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     results.isEmpty() && hasSearched -> Text(
-                        text = "Ничего не найдено",
+                        text = stringResource(R.string.nothing_found),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.Center)
@@ -278,7 +280,7 @@ fun SearchScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 item(span = { GridItemSpan(maxLineSpan) }) {
-                                    DateHeader("Найдено: ${results.size}")
+                                    DateHeader(stringResource(R.string.found_count, results.size))
                                 }
                                 items(results, key = { it.id }) { file ->
                                     FileGridItem(
@@ -293,7 +295,7 @@ fun SearchScreen(
                         } else {
                             LazyColumn(Modifier.fillMaxSize()) {
                                 item(key = "search_header") {
-                                    DateHeader("Найдено: ${results.size}")
+                                    DateHeader(stringResource(R.string.found_count, results.size))
                                 }
                                 items(results, key = { it.id }) { file ->
                                     FileListRow(
