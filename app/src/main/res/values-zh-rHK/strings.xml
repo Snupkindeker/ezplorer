@@ -92,6 +92,7 @@
     <string name="archive_error_password">壓縮檔受密碼保護 — 不支援</string>
     <string name="archive_error_rar">RAR 錯誤</string>
     <string name="archive_error_7z">7z 錯誤</string>
+    <string name="archive_error_zip">ZIP 錯誤</string>
     <string name="archive_error_extract">解壓縮錯誤</string>
     <string name="archive_error_create">建立壓縮檔錯誤</string>
     <string name="archive_error_unsupported">不支援此格式</string>

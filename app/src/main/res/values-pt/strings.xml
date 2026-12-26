@@ -92,6 +92,7 @@
     <string name="archive_error_password">Arquivo compactado protegido por senha — não suportado</string>
     <string name="archive_error_rar">Erro RAR</string>
     <string name="archive_error_7z">Erro 7z</string>
+    <string name="archive_error_zip">Erro ZIP</string>
     <string name="archive_error_extract">Erro de extração</string>
     <string name="archive_error_create">Erro ao criar arquivo compactado</string>
     <string name="archive_error_unsupported">Formato não suportado</string>

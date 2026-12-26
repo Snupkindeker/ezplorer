@@ -84,4 +84,5 @@ dependencies {
     implementation("com.github.junrar:junrar:7.5.5")
     implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02")
     implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02")
+    implementation("net.lingala.zip4j:zip4j:2.11.5")
 }

@@ -92,6 +92,7 @@
     <string name="archive_error_password">Archive protégée par mot de passe — non prise en charge</string>
     <string name="archive_error_rar">Erreur RAR</string>
     <string name="archive_error_7z">Erreur 7z</string>
+    <string name="archive_error_zip">Erreur ZIP</string>
     <string name="archive_error_extract">Erreur d\'extraction</string>
     <string name="archive_error_create">Erreur de création de l\'archive</string>
     <string name="archive_error_unsupported">Format non pris en charge</string>

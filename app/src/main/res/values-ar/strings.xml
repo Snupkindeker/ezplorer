@@ -92,6 +92,7 @@
     <string name="archive_error_password">الأرشيف محمي بكلمة مرور — غير مدعوم</string>
     <string name="archive_error_rar">خطأ RAR</string>
     <string name="archive_error_7z">خطأ 7z</string>
+    <string name="archive_error_zip">خطأ ZIP</string>
     <string name="archive_error_extract">خطأ في الاستخراج</string>
     <string name="archive_error_create">خطأ في إنشاء الأرشيف</string>
     <string name="archive_error_unsupported">التنسيق غير مدعوم</string>

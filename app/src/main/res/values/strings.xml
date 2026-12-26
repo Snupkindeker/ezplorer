@@ -117,6 +117,7 @@
     <string name="archive_error_password">Неверный пароль</string>
     <string name="archive_error_rar">Ошибка RAR</string>
     <string name="archive_error_7z">Ошибка 7z</string>
+    <string name="archive_error_zip">Ошибка ZIP</string>
     <string name="archive_error_extract">Ошибка извлечения</string>
     <string name="archive_error_create">Ошибка создания архива</string>
     <string name="archive_error_unsupported">Формат не поддерживается</string>

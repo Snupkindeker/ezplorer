@@ -92,6 +92,7 @@
     <string name="archive_error_password">Archive is password-protected — not supported</string>
     <string name="archive_error_rar">RAR error</string>
     <string name="archive_error_7z">7z error</string>
+    <string name="archive_error_zip">ZIP error</string>
     <string name="archive_error_extract">Extraction error</string>
     <string name="archive_error_create">Archive creation error</string>
     <string name="archive_error_unsupported">Format not supported</string>

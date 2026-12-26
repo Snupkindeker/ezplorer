@@ -92,6 +92,7 @@
     <string name="archive_error_password">压缩包受密码保护 — 不支持</string>
     <string name="archive_error_rar">RAR 错误</string>
     <string name="archive_error_7z">7z 错误</string>
+    <string name="archive_error_zip">ZIP 错误</string>
     <string name="archive_error_extract">解压错误</string>
     <string name="archive_error_create">创建压缩包错误</string>
     <string name="archive_error_unsupported">不支持该格式</string>

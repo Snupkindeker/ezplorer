@@ -92,6 +92,7 @@
     <string name="archive_error_password">암호로 보호된 압축 파일 — 지원되지 않음</string>
     <string name="archive_error_rar">RAR 오류</string>
     <string name="archive_error_7z">7z 오류</string>
+    <string name="archive_error_zip">ZIP 오류</string>
     <string name="archive_error_extract">압축 풀기 오류</string>
     <string name="archive_error_create">압축 파일 만들기 오류</string>
     <string name="archive_error_unsupported">지원되지 않는 형식</string>

@@ -92,6 +92,7 @@
     <string name="archive_error_password">El archivo comprimido está protegido con contraseña — no compatible</string>
     <string name="archive_error_rar">Error de RAR</string>
     <string name="archive_error_7z">Error de 7z</string>
+    <string name="archive_error_zip">Error de ZIP</string>
     <string name="archive_error_extract">Error de extracción</string>
     <string name="archive_error_create">Error al crear el archivo comprimido</string>
     <string name="archive_error_unsupported">Formato no compatible</string>

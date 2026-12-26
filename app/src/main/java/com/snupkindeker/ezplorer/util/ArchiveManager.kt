@@ -1,6 +1,7 @@
 package com.snupkindeker.ezplorer.util
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
 import com.github.junrar.Archive
 import net.sf.sevenzipjbinding.*
 import net.sf.sevenzipjbinding.impl.RandomAccessFileInStream
@@ -25,6 +26,12 @@ import java.io.*
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import com.snupkindeker.ezplorer.R
+import net.lingala.zip4j.ZipFile
+import net.lingala.zip4j.exception.ZipException
+import net.lingala.zip4j.model.ZipParameters
+import net.lingala.zip4j.model.enums.AesKeyStrength
+import net.lingala.zip4j.model.enums.EncryptionMethod
+import net.lingala.zip4j.model.enums.CompressionMethod
 
 sealed class ArchiveOpenResult {
     data class Success(val entries: List<ArchiveEntry>) : ArchiveOpenResult()
@@ -85,32 +92,38 @@ object ArchiveManager {
         return try {
             val lower = file.name.lowercase()
             val entries = when {
-                lower.endsWith(".zip") -> listZip(file)
+                lower.endsWith(".zip") -> listZip(file, password)
                 lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> listTar(file, gzip = true, xz = false)
                 lower.endsWith(".tar.xz") || lower.endsWith(".txz") -> listTar(file, gzip = false, xz = true)
                 else -> listTar(file, gzip = false, xz = false)
             }
             ArchiveOpenResult.Success(entries)
+        } catch (e: ZipException) {
+            if (e.message?.contains("password", ignoreCase = true) == true ||
+                e.message?.contains("encrypted", ignoreCase = true) == true
+            ) {
+                ArchiveOpenResult.PasswordRequired(wrong = password != null)
+            } else {
+                ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_zip))
+            }
         } catch (e: Exception) {
             ArchiveOpenResult.Error(e.message ?: context.getString(R.string.archive_error_open))
         }
     }
 
-    private fun listZip(file: File): List<ArchiveEntry> {
-        val result = mutableListOf<ArchiveEntry>()
-        ZipArchiveInputStream(FileInputStream(file)).use { zis ->
-            var entry = zis.nextEntry
-            while (entry != null) {
-                result += ArchiveEntry(
-                    name = entry.name,
-                    isDirectory = entry.isDirectory,
-                    size = entry.size,
-                    encrypted = entry.generalPurposeBit.usesEncryption()
-                )
-                entry = zis.nextEntry
-            }
+    private fun listZip(file: File, password: String?): List<ArchiveEntry> {
+        val zipFile = ZipFile(file)
+        if (zipFile.isEncrypted && password != null) {
+            zipFile.setPassword(password.toCharArray())
         }
-        return result
+        return zipFile.fileHeaders.map { header ->
+            ArchiveEntry(
+                name = header.fileName,
+                isDirectory = header.isDirectory,
+                size = header.uncompressedSize,
+                encrypted = header.isEncrypted
+            )
+        }
     }
 
     private fun listTar(file: File, gzip: Boolean, xz: Boolean): List<ArchiveEntry> {
@@ -178,7 +191,7 @@ object ArchiveManager {
         return try {
             val lower = file.name.lowercase()
             when {
-                lower.endsWith(".zip") -> extractZip(file, destination)
+                lower.endsWith(".zip") -> extractZip(context, file, destination, password)
                 lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> extractTar(file, destination, gzip = true, xz = false)
                 lower.endsWith(".tar.xz") || lower.endsWith(".txz") -> extractTar(file, destination, gzip = false, xz = true)
                 lower.endsWith(".tar") -> extractTar(file, destination, gzip = false, xz = false)
@@ -191,20 +204,25 @@ object ArchiveManager {
         }
     }
 
-    private fun extractZip(file: File, dest: File): Result<Unit> {
-        ZipArchiveInputStream(FileInputStream(file)).use { zis ->
-            var entry = zis.nextEntry
-            while (entry != null) {
-                val target = File(dest, entry.name)
-                if (entry.isDirectory) target.mkdirs()
-                else {
-                    target.parentFile?.mkdirs()
-                    FileOutputStream(target).use { out -> zis.copyTo(out) }
-                }
-                entry = zis.nextEntry
+    private fun extractZip(context: Context, file: File, destination: File, password: String?): Result<Unit> {
+        return try {
+            val zipFile = ZipFile(file)
+            if (zipFile.isEncrypted && password != null) {
+                zipFile.setPassword(password.toCharArray())
             }
+            zipFile.extractAll(destination.absolutePath)
+            Result.success(Unit)
+        } catch (e: ZipException) {
+            if (e.message?.contains("password", ignoreCase = true) == true ||
+                e.message?.contains("encrypted", ignoreCase = true) == true
+            ) {
+                Result.failure(Exception(context.getString(R.string.archive_error_password)))
+            } else {
+                Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_extract)))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_extract)))
         }
-        return Result.success(Unit)
     }
 
     private fun extractTar(file: File, dest: File, gzip: Boolean, xz: Boolean): Result<Unit> {
@@ -292,7 +310,7 @@ object ArchiveManager {
     ): Result<Unit> {
         return try {
             when (format) {
-                CreateArchiveFormat.ZIP -> createZip(sources, destination, password)
+                CreateArchiveFormat.ZIP -> createZip(context, sources, destination, password)
                 CreateArchiveFormat.SEVEN_ZIP -> create7z(sources, destination, password)
                 CreateArchiveFormat.TAR -> createTar(sources, destination, gzip = false, xz = false)
                 CreateArchiveFormat.TAR_GZ -> createTar(sources, destination, gzip = true, xz = false)
@@ -304,16 +322,38 @@ object ArchiveManager {
         }
     }
 
-    private fun createZip(sources: List<File>, dest: File, password: String?) {
-        val fos = FileOutputStream(dest)
-        val zos: ZipOutputStream = if (password != null) {
-            ZipOutputStream(fos)
-        } else ZipOutputStream(fos)
-
-        zos.use { out ->
-            sources.forEach { file ->
-                addToZip(out, file, "")
+    private fun createZip(
+        context: Context,
+        sources: List<File>,
+        destination: File,
+        password: String?
+    ): Result<Unit> {
+        return try {
+            val zipFile = if (password != null) {
+                ZipFile(destination, password.toCharArray())
+            } else {
+                ZipFile(destination)
             }
+
+            val params = ZipParameters().apply {
+                compressionMethod = CompressionMethod.DEFLATE
+                if (password != null) {
+                    isEncryptFiles = true
+                    encryptionMethod = EncryptionMethod.AES
+                    aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
+                }
+            }
+
+            sources.forEach { source ->
+                if (source.isDirectory) {
+                    zipFile.addFolder(source, params)
+                } else {
+                    zipFile.addFile(source, params)
+                }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_create)))
         }
     }
 

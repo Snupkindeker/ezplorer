@@ -92,6 +92,7 @@
     <string name="archive_error_password">パスワード保護されたアーカイブ — 非対応</string>
     <string name="archive_error_rar">RAR エラー</string>
     <string name="archive_error_7z">7z エラー</string>
+    <string name="archive_error_zip">ZIP エラー</string>
     <string name="archive_error_extract">展開エラー</string>
     <string name="archive_error_create">アーカイブ作成エラー</string>
     <string name="archive_error_unsupported">形式は非対応です</string>
