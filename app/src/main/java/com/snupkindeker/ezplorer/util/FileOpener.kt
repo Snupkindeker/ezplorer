@@ -5,13 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import android.webkit.MimeTypeMap
 import android.widget.Toast
-import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
-import androidx.compose.ui.res.stringResource
 import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import java.io.File

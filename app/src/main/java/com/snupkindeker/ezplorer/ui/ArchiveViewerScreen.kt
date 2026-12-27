@@ -1,6 +1,5 @@
 package com.snupkindeker.ezplorer.ui
 
-import android.annotation.SuppressLint
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,7 +34,7 @@ fun ArchiveViewerScreen(
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var password by remember { mutableStateOf<String?>(null) }
-    var passwordRequired by remember { mutableStateOf(false) }
+    // var passwordRequired by remember { mutableStateOf(false) }
     var wrongPassword by remember { mutableStateOf(false) }
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }

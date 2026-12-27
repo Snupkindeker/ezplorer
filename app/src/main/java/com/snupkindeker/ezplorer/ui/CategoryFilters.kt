@@ -1,11 +1,7 @@
 package com.snupkindeker.ezplorer.ui
 
-import android.annotation.SuppressLint
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.OverviewCategory
-import com.snupkindeker.ezplorer.R
 
 object CategoryFilters {
     const val ALL_FILTER = "Все"

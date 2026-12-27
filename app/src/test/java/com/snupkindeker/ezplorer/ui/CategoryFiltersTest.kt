@@ -3,7 +3,6 @@ package com.snupkindeker.ezplorer.ui
 import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.data.OverviewCategory
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

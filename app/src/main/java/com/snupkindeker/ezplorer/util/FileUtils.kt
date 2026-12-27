@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.ui.res.stringResource
 import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import java.text.SimpleDateFormat
