@@ -82,7 +82,7 @@ fun ArchiveViewerScreen(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
-                        Text(stringResource(R.string.action_extract))
+                        Text(stringResource(R.string.archive_viewer_extract))
                     }
                 }
             }
@@ -121,33 +121,19 @@ fun ArchiveViewerScreen(
     }
 
     if (showPasswordDialog) {
-        var pwd by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showPasswordDialog = false },
-            title = { Text(if (wrongPassword) stringResource(R.string.archive_error_password) else stringResource(R.string.archive_password_required)) },
-            text = {
-                OutlinedTextField(
-                    value = pwd,
-                    onValueChange = { pwd = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.archive_password_label)) },
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPasswordDialog = false
-                    password = pwd
-                    load(pwd)
-                }) { Text(stringResource(R.string.open)) }
-            },
-            dismissButton = { TextButton(onClick = { showPasswordDialog = false }) { Text(stringResource(R.string.cancel)) } }
+        ArchivePasswordDialog(
+            wrong = wrongPassword,
+            onDismiss = { showPasswordDialog = false },
+            onConfirm = { pwd ->
+                showPasswordDialog = false
+                load(pwd)
+            }
         )
     }
 
     if (showFolderPicker) {
         FolderPickerDialog(
-            title = stringResource(R.string.action_extract),
+            title = stringResource(R.string.extract_to_title),
             confirmLabel = stringResource(R.string.extract_confirm),
             onDismiss = { showFolderPicker = false },
             onFolderSelected = { dest ->
@@ -161,9 +147,9 @@ fun ArchiveViewerScreen(
                     )
                     if (result.isFailure) {
                         val msg = result.exceptionOrNull()?.message.orEmpty()
-                        if (msg.contains("PASSWORD", true)) {
-                            showPasswordDialog = true
+                        if (msg == ArchiveManager.ERR_PASSWORD_REQUIRED || msg.contains("PASSWORD", true)) {
                             wrongPassword = false
+                            showPasswordDialog = true
                         } else {
                             error = msg
                         }

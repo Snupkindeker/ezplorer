@@ -150,7 +150,11 @@ class SelectionActionController(
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                Toast.makeText(context, context.getString(R.string.toast_archive_created), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.toast_archive_created),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             onRefresh()
         }
@@ -180,10 +184,16 @@ class SelectionActionController(
             req.archives.forEach { item ->
                 val baseDest = if (req.archives.size == 1) dest
                 else File(dest, item.name.substringBeforeLast('.')).apply { mkdirs() }
-                val result = ArchiveManager.extractArchive(context, File(item.path), baseDest, req.password)
+
+                val result = ArchiveManager.extractArchive(
+                    context,
+                    File(item.path),
+                    baseDest,
+                    req.password
+                )
                 if (result.isFailure) {
                     val msg = result.exceptionOrNull()?.message.orEmpty()
-                    if (msg.contains("PASSWORD", true) || msg.contains("пароль", true)) {
+                    if (msg == ArchiveManager.ERR_PASSWORD_REQUIRED || msg.contains("PASSWORD", true)) {
                         passwordError = true
                     } else {
                         failed++
@@ -195,8 +205,17 @@ class SelectionActionController(
             if (passwordError) {
                 extractRequest = req.copy(destination = dest, wrongPassword = req.password != null)
             } else {
-                if (failed > 0) Toast.makeText(context, lastError ?: context.getString(R.string.toast_extract_failed_count, failed), Toast.LENGTH_LONG).show()
-                else Toast.makeText(context, context.getString(R.string.toast_extracted), Toast.LENGTH_SHORT).show()
+                if (failed > 0) {
+                    val text = lastError?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.toast_extract_failed_count, failed)
+                    Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.toast_extracted),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
                 onRefresh()
             }
         }
@@ -229,10 +248,10 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     controller.pendingOperation?.let { op ->
         val isMove = op is PendingFileOperation.Move
         FolderPickerDialog(
-            title = if (isMove) stringResource(R.string.action_move) else stringResource(R.string.action_copy_to),
-            confirmLabel = if (isMove) stringResource(R.string.move_confirm) else stringResource(R.string.copy_confirm),
-            onDismiss = controller::dismissPending,
-            onFolderSelected = controller::confirmPendingFolder
+            title = stringResource(R.string.extract_to_title),
+            confirmLabel = stringResource(R.string.extract_confirm),
+            onDismiss = controller::dismissExtract,
+            onFolderSelected = controller::confirmExtractFolder
         )
     }
 
@@ -263,7 +282,7 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     controller.extractRequest?.let { req ->
         when {
             req.destination == null -> FolderPickerDialog(
-                title = stringResource(R.string.action_extract),
+                title = stringResource(R.string.extract_to_title),
                 confirmLabel = stringResource(R.string.extract_confirm),
                 onDismiss = controller::dismissExtract,
                 onFolderSelected = controller::confirmExtractFolder

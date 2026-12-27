@@ -57,6 +57,7 @@ enum class CreateArchiveFormat(val label: String, val extension: String) {
 object ArchiveManager {
 
     private val archiveExtensions = setOf("zip", "rar", "7z", "tar", "gz", "xz", "tgz", "txz")
+    const val ERR_PASSWORD_REQUIRED = "PASSWORD_REQUIRED"
 
     fun isArchive(file: FileItem): Boolean {
         if (file.isDirectory) return false
@@ -79,7 +80,11 @@ object ArchiveManager {
 
     // ---------- ЧТЕНИЕ ----------
 
-    suspend fun openArchive(context: Context, file: File, password: String? = null): ArchiveOpenResult {
+    suspend fun openArchive(
+        context: Context,
+        file: File,
+        password: String? = null
+    ): ArchiveOpenResult {
         val lower = file.name.lowercase()
         return when {
             lower.endsWith(".rar") -> openRar(context, file, password)
@@ -88,13 +93,19 @@ object ArchiveManager {
         }
     }
 
-    private fun openZipOrTar(context: Context, file: File, password: String?): ArchiveOpenResult {
+    private fun openZipOrTar(
+        context: Context,
+        file: File,
+        password: String?
+    ): ArchiveOpenResult {
         return try {
             val lower = file.name.lowercase()
             val entries = when {
-                lower.endsWith(".zip") -> listZip(file, password)
-                lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> listTar(file, gzip = true, xz = false)
-                lower.endsWith(".tar.xz") || lower.endsWith(".txz") -> listTar(file, gzip = false, xz = true)
+                lower.endsWith(".zip") -> listZip(context, file, password)
+                lower.endsWith(".tar.gz") || lower.endsWith(".tgz") ->
+                    listTar(file, gzip = true, xz = false)
+                lower.endsWith(".tar.xz") || lower.endsWith(".txz") ->
+                    listTar(file, gzip = false, xz = true)
                 else -> listTar(file, gzip = false, xz = false)
             }
             ArchiveOpenResult.Success(entries)
@@ -110,7 +121,7 @@ object ArchiveManager {
         }
     }
 
-    private fun listZip(file: File, password: String?): List<ArchiveEntry> {
+    private fun listZip(context: Context, file: File, password: String?): List<ArchiveEntry> {
         val zip = ZipFile(file)
         if (zip.isEncrypted && password != null) zip.setPassword(password.toCharArray())
         return zip.fileHeaders.map { h ->
@@ -136,16 +147,16 @@ object ArchiveManager {
         return result
     }
 
-    private fun openRar(context: Context, file: File, password: String?): ArchiveOpenResult {
+    private fun openRar(
+        context: Context,
+        file: File,
+        password: String?
+    ): ArchiveOpenResult {
         return try {
             val archive = Archive(file)
+            if (password != null) archive.setPassword(password)
             val entries = archive.fileHeaders.map { h ->
-                ArchiveEntry(
-                    name = h.fileName,
-                    isDirectory = h.isDirectory,
-                    size = h.fullUnpackSize,
-                    encrypted = h.isEncrypted
-                )
+                ArchiveEntry(h.fileName, h.isDirectory(), h.fullUnpackSize, h.isEncrypted())
             }
             archive.close()
             ArchiveOpenResult.Success(entries)
@@ -159,7 +170,11 @@ object ArchiveManager {
         }
     }
 
-    private fun open7z(context: Context, file: File, password: String?): ArchiveOpenResult {
+    private fun open7z(
+        context: Context,
+        file: File,
+        password: String?
+    ): ArchiveOpenResult {
         val raf = RandomAccessFile(file, "r")
         val inStream = RandomAccessFileInStream(raf)
         return try {
@@ -217,7 +232,12 @@ object ArchiveManager {
         }
     }
 
-    private fun extractZip(context: Context, file: File, dest: File, password: String?): Result<Unit> {
+    private fun extractZip(
+        context: Context,
+        file: File,
+        dest: File,
+        password: String?
+    ): Result<Unit> {
         return try {
             val zip = ZipFile(file)
             if (zip.isEncrypted && password != null) zip.setPassword(password.toCharArray())
@@ -226,7 +246,7 @@ object ArchiveManager {
         } catch (e: ZipException) {
             val msg = e.message.orEmpty()
             if (msg.contains("password", true) || msg.contains("encrypted", true)) {
-                Result.failure(Exception("PASSWORD_REQUIRED"))
+                Result.failure(Exception(ERR_PASSWORD_REQUIRED))
             } else {
                 Result.failure(Exception(msg.ifEmpty { context.getString(R.string.archive_error_zip) }))
             }
@@ -255,12 +275,15 @@ object ArchiveManager {
         return Result.success(Unit)
     }
 
-    private fun extractRar(context: Context, file: File, dest: File, password: String?): Result<Unit> {
+    private fun extractRar(
+        context: Context,
+        file: File,
+        dest: File,
+        password: String?
+    ): Result<Unit> {
         return try {
             val archive = Archive(file)
-            if (password != null) {
-                archive.password = password
-            }
+            if (password != null) archive.setPassword(password)
             archive.fileHeaders.forEach { h ->
                 val target = File(dest, h.fileName)
                 if (h.isDirectory()) {
@@ -277,14 +300,19 @@ object ArchiveManager {
         } catch (e: Exception) {
             val msg = e.message.orEmpty()
             if (msg.contains("password", true) || msg.contains("encrypted", true)) {
-                Result.failure(Exception("PASSWORD_REQUIRED"))
+                Result.failure(Exception(ERR_PASSWORD_REQUIRED))
             } else {
-                Result.failure(Exception(msg.ifEmpty { context.getString(R.string.archive_error_extract) }))
+                Result.failure(Exception(msg.ifEmpty { context.getString(R.string.archive_error_rar) }))
             }
         }
     }
 
-    private fun extract7z(context: Context, file: File, dest: File, password: String?): Result<Unit> {
+    private fun extract7z(
+        context: Context,
+        file: File,
+        dest: File,
+        password: String?
+    ): Result<Unit> {
         return try {
             val raf = RandomAccessFile(file, "r")
             val inStream = RandomAccessFileInStream(raf)
@@ -324,9 +352,9 @@ object ArchiveManager {
         } catch (e: SevenZipException) {
             val msg = e.message.orEmpty()
             if (msg.contains("password", true) || msg.contains("encrypted", true)) {
-                Result.failure(Exception("PASSWORD_REQUIRED"))
+                Result.failure(Exception(ERR_PASSWORD_REQUIRED))
             } else {
-                Result.failure(Exception(msg.ifEmpty { context.getString(R.string.archive_error_extract) }))
+                Result.failure(Exception(msg.ifEmpty { context.getString(R.string.archive_error_7z) }))
             }
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: context.getString(R.string.archive_error_extract)))
@@ -356,7 +384,12 @@ object ArchiveManager {
         }
     }
 
-    private fun createZip(context: Context, sources: List<File>, dest: File, password: String?): Result<Unit> {
+    private fun createZip(
+        context: Context,
+        sources: List<File>,
+        dest: File,
+        password: String?
+    ): Result<Unit> {
         return try {
             val zip = if (password != null) ZipFile(dest, password.toCharArray()) else ZipFile(dest)
             val params = ZipParameters().apply {
@@ -389,14 +422,17 @@ object ArchiveManager {
         }
     }
 
-    private fun create7z(context: Context, sources: List<File>, dest: File, password: String?): Result<Unit> {
+    private fun create7z(
+        context: Context,
+        sources: List<File>,
+        dest: File,
+        password: String?
+    ): Result<Unit> {
         return try {
             val raf = RandomAccessFile(dest, "rw")
             val outStream = RandomAccessFileOutStream(raf)
             val outArchive = SevenZip.openOutArchive7z()
-            if (password != null) {
-                outArchive.setHeaderEncryption(true)
-            }
+            if (password != null) outArchive.setHeaderEncryption(true)
             outArchive.setSolid(true)
 
             outArchive.createArchive(
