@@ -89,7 +89,7 @@
     <string name="create_archive_name">アーカイブ名</string>
     <string name="create_archive_format">形式: %1$s</string>
     <string name="create_archive_create">作成</string>
-    <string name="archive_error_password">パスワード保護されたアーカイブ — 非対応</string>
+    <string name="archive_error_password">パスワードが正しくありません</string>
     <string name="archive_error_rar">RAR エラー</string>
     <string name="archive_error_7z">7z エラー</string>
     <string name="archive_error_zip">ZIP エラー</string>

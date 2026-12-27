@@ -57,7 +57,7 @@ class SettingsDefaultsTest {
     }
 
     @Test fun defaultAccents_namesNotBlank() {
-        assertTrue(DEFAULT_ACCENTS.all { it.name.isNotBlank() })
+        assertTrue(DEFAULT_ACCENTS.all { it.nameRes != 0 })
     }
 
     @Test fun defaultAccents_argbInRange() {
@@ -73,7 +73,7 @@ class SettingsDefaultsTest {
 
     @Test fun themeModes_haveLabels() {
         ThemeMode.entries.forEach { mode ->
-            assertFalse(mode.label.isBlank())
+            assertTrue(mode.labelRes != 0)
         }
     }
 }

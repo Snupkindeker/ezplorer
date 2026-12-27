@@ -89,7 +89,7 @@
     <string name="create_archive_name">اسم الأرشيف</string>
     <string name="create_archive_format">التنسيق: %1$s</string>
     <string name="create_archive_create">إنشاء</string>
-    <string name="archive_error_password">الأرشيف محمي بكلمة مرور — غير مدعوم</string>
+    <string name="archive_error_password">كلمة المرور غير صحيحة</string>
     <string name="archive_error_rar">خطأ RAR</string>
     <string name="archive_error_7z">خطأ 7z</string>
     <string name="archive_error_zip">خطأ ZIP</string>

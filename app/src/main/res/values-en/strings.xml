@@ -89,7 +89,7 @@
     <string name="create_archive_name">Archive name</string>
     <string name="create_archive_format">Format: %1$s</string>
     <string name="create_archive_create">Create</string>
-    <string name="archive_error_password">Archive is password-protected — not supported</string>
+    <string name="archive_error_password">Incorrect password</string>
     <string name="archive_error_rar">RAR error</string>
     <string name="archive_error_7z">7z error</string>
     <string name="archive_error_zip">ZIP error</string>

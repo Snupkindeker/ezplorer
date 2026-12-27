@@ -89,7 +89,7 @@
     <string name="create_archive_name">壓縮檔名稱</string>
     <string name="create_archive_format">格式：%1$s</string>
     <string name="create_archive_create">建立</string>
-    <string name="archive_error_password">壓縮檔受密碼保護 — 不支援</string>
+    <string name="archive_error_password">密碼錯誤</string>
     <string name="archive_error_rar">RAR 錯誤</string>
     <string name="archive_error_7z">7z 錯誤</string>
     <string name="archive_error_zip">ZIP 錯誤</string>

@@ -89,7 +89,7 @@
     <string name="create_archive_name">संग्रह नाम</string>
     <string name="create_archive_format">प्रारूप: %1$s</string>
     <string name="create_archive_create">बनाएँ</string>
-    <string name="archive_error_password">संग्रह पासवर्ड से सुरक्षित है — समर्थित नहीं</string>
+    <string name="archive_error_password">गलत पासवर्ड</string>
     <string name="archive_error_rar">RAR त्रुटि</string>
     <string name="archive_error_7z">7z त्रुटि</string>
     <string name="archive_error_zip">ZIP त्रुटि</string>

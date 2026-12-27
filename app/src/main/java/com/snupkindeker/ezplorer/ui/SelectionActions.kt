@@ -138,7 +138,7 @@ class SelectionActionController(
         createArchiveRequest = null
         clearSelection()
         scope.launch {
-            val cleanName = if (name.endsWith(".${format.extension}", ignoreCase = true)) name
+            val cleanName = if (name.endsWith(".${format.extension}", true)) name
             else "$name.${format.extension}"
             val dest = File(req.parentDir, cleanName)
             val sources = req.items.map { File(it.path) }
@@ -180,20 +180,10 @@ class SelectionActionController(
             req.archives.forEach { item ->
                 val baseDest = if (req.archives.size == 1) dest
                 else File(dest, item.name.substringBeforeLast('.')).apply { mkdirs() }
-
-                val result = ArchiveManager.extractArchive(
-                    context,
-                    File(item.path),
-                    baseDest,
-                    req.password
-                )
+                val result = ArchiveManager.extractArchive(context, File(item.path), baseDest, req.password)
                 if (result.isFailure) {
                     val msg = result.exceptionOrNull()?.message.orEmpty()
-                    if (msg.contains("пароль", true) ||
-                        msg.contains("password", true) ||
-                        msg.contains("encrypted", true) ||
-                        msg.contains("шифр", true)
-                    ) {
+                    if (msg.contains("PASSWORD", true) || msg.contains("пароль", true)) {
                         passwordError = true
                     } else {
                         failed++
@@ -205,15 +195,8 @@ class SelectionActionController(
             if (passwordError) {
                 extractRequest = req.copy(destination = dest, wrongPassword = req.password != null)
             } else {
-                if (failed > 0) {
-                    Toast.makeText(
-                        context,
-                        lastError ?: context.getString(R.string.toast_extract_failed_count, failed),
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    Toast.makeText(context, context.getString(R.string.toast_extracted), Toast.LENGTH_SHORT).show()
-                }
+                if (failed > 0) Toast.makeText(context, lastError ?: context.getString(R.string.toast_extract_failed_count, failed), Toast.LENGTH_LONG).show()
+                else Toast.makeText(context, context.getString(R.string.toast_extracted), Toast.LENGTH_SHORT).show()
                 onRefresh()
             }
         }
@@ -278,23 +261,19 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     }
 
     controller.extractRequest?.let { req ->
-        if (req.destination == null) {
-            FolderPickerDialog(
+        when {
+            req.destination == null -> FolderPickerDialog(
                 title = stringResource(R.string.action_extract),
                 confirmLabel = stringResource(R.string.extract_confirm),
                 onDismiss = controller::dismissExtract,
                 onFolderSelected = controller::confirmExtractFolder
             )
-        } else if (req.password == null || req.wrongPassword) {
-            ArchivePasswordDialog(
+            req.password == null || req.wrongPassword -> ArchivePasswordDialog(
                 wrong = req.wrongPassword,
                 onDismiss = controller::dismissExtract,
                 onConfirm = controller::confirmExtractWithPassword
             )
-        } else {
-            LaunchedEffect(req.destination, req.password) {
-                controller.runExtraction()
-            }
+            else -> LaunchedEffect(req.destination, req.password) { controller.runExtraction() }
         }
     }
 }

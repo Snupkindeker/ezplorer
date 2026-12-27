@@ -89,7 +89,7 @@
     <string name="create_archive_name">Nome do arquivo compactado</string>
     <string name="create_archive_format">Formato: %1$s</string>
     <string name="create_archive_create">Criar</string>
-    <string name="archive_error_password">Arquivo compactado protegido por senha — não suportado</string>
+    <string name="archive_error_password">Senha incorreta</string>
     <string name="archive_error_rar">Erro RAR</string>
     <string name="archive_error_7z">Erro 7z</string>
     <string name="archive_error_zip">Erro ZIP</string>

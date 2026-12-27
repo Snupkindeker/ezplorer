@@ -92,7 +92,7 @@ fun CreateArchiveDialog(
                     val finalName = name.trim()
                     if (finalName.isNotEmpty()) {
                         onConfirm(
-                            finalName,
+                            name.trim(),
                             format,
                             if (usePassword && passwordSupported) password else null
                         )

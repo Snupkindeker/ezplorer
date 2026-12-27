@@ -44,21 +44,17 @@ fun ArchiveViewerScreen(
     fun load(pwd: String?) {
         scope.launch {
             isLoading = true
-            error = null
-            when (val result = ArchiveManager.openArchive(context, File(archiveFile.path), pwd)) {
+            when (val res = ArchiveManager.openArchive(context, File(archiveFile.path), pwd)) {
                 is ArchiveOpenResult.Success -> {
-                    entries = result.entries
-                    passwordRequired = false
+                    entries = res.entries
+                    password = pwd
                     wrongPassword = false
                 }
                 is ArchiveOpenResult.PasswordRequired -> {
-                    passwordRequired = true
-                    wrongPassword = result.wrong
+                    wrongPassword = res.wrong
                     showPasswordDialog = true
                 }
-                is ArchiveOpenResult.Error -> {
-                    error = result.message
-                }
+                is ArchiveOpenResult.Error -> error = res.message
             }
             isLoading = false
         }
@@ -165,7 +161,13 @@ fun ArchiveViewerScreen(
                         password
                     )
                     if (result.isFailure) {
-                        error = result.exceptionOrNull()?.message
+                        val msg = result.exceptionOrNull()?.message.orEmpty()
+                        if (msg.contains("PASSWORD", true)) {
+                            showPasswordDialog = true
+                            wrongPassword = false
+                        } else {
+                            error = msg
+                        }
                     }
                 }
             }

@@ -89,7 +89,7 @@
     <string name="create_archive_name">Nombre del archivo comprimido</string>
     <string name="create_archive_format">Formato: %1$s</string>
     <string name="create_archive_create">Crear</string>
-    <string name="archive_error_password">El archivo comprimido está protegido con contraseña — no compatible</string>
+    <string name="archive_error_password">Contraseña incorrecta</string>
     <string name="archive_error_rar">Error de RAR</string>
     <string name="archive_error_7z">Error de 7z</string>
     <string name="archive_error_zip">Error de ZIP</string>

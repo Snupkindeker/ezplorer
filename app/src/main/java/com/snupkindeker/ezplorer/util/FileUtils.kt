@@ -11,23 +11,26 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-fun formatFileSize(context: Context, bytes: Long): String {
-    if (bytes < 0) return context.getString(R.string.details_empty_value)
-    val units = listOf(
+fun formatFileSize(bytes: Long, units: Array<String>): String {
+    if (bytes < 0) return "—"
+    var value = bytes.toDouble()
+    var i = 0
+    while (value >= 1024 && i < units.lastIndex) {
+        value /= 1024
+        i++
+    }
+    return if (i == 0) "$bytes ${units[0]}"
+    else String.format(Locale.US, "%.2f %s", value, units[i])
+}
+
+fun formatFileSize(context: Context, bytes: Long): String =
+    formatFileSize(bytes, arrayOf(
         context.getString(R.string.size_unit_b),
         context.getString(R.string.size_unit_kb),
         context.getString(R.string.size_unit_mb),
         context.getString(R.string.size_unit_gb),
         context.getString(R.string.size_unit_tb)
-    )
-    var value = bytes.toDouble()
-    var i = 0
-    while (value >= 1024 && i < units.lastIndex) {
-        value /= 1024; i++
-    }
-    return if (i == 0) "$bytes ${units[0]}"
-    else String.format(Locale.US, "%.2f %s", value, units[i])
-}
+    ))
 
 fun formatDateTime(millis: Long): String {
     val format = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
