@@ -262,7 +262,7 @@ object ArchiveManager {
                 archive.password = password
             }
             archive.fileHeaders.forEach { h ->
-                val target = File(dest, h.fileNameString)
+                val target = File(dest, h.fileName)
                 if (h.isDirectory()) {
                     target.mkdirs()
                 } else {
