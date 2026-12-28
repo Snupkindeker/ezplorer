@@ -1,6 +1,5 @@
 package com.snupkindeker.ezplorer.ui
 
-import android.content.Context
 import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.BackHandler

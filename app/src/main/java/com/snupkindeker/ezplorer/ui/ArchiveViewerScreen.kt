@@ -1,5 +1,6 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -24,6 +25,7 @@ import com.snupkindeker.ezplorer.util.formatFileSize
 import kotlinx.coroutines.launch
 import java.io.File
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchiveViewerScreen(
@@ -48,6 +50,7 @@ fun ArchiveViewerScreen(
     // куда извлечь после того, как пользователь введёт пароль
     var pendingDest by remember(key) { mutableStateOf<File?>(null) }
 
+    @SuppressLint("LocalContextGetResourceValueCall")
     fun extract(dest: File, pwd: String?) {
         scope.launch {
             isExtracting = true

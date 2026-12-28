@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.webkit.MimeTypeMap
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.util.FileTypeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +92,7 @@ class FileRepository(private val context: Context) {
             val dir = queue.removeFirst()
             val children = try {
                 dir.listFiles()
-            } catch (e: SecurityException) {
+            } catch (_: SecurityException) {
                 null
             } ?: continue
 
@@ -267,7 +265,7 @@ class FileRepository(private val context: Context) {
                             if (source.isDirectory) source.deleteRecursively() else source.delete()
                         } else false
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     false
                 }
 
@@ -307,7 +305,7 @@ class FileRepository(private val context: Context) {
                 val target = uniqueTarget(destinationDir, source.name)
                 val ok = try {
                     copyRecursive(source, target)
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     false
                 }
 
@@ -333,7 +331,7 @@ class FileRepository(private val context: Context) {
 
             try {
                 source.renameTo(target)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 false
             }
         }
@@ -367,7 +365,7 @@ class FileRepository(private val context: Context) {
                 source.copyTo(target, overwrite = false)
                 true
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }
@@ -389,7 +387,7 @@ class FileRepository(private val context: Context) {
                     failed++
                     failedNames.add(item.name)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 failed++
                 failedNames.add(item.name)
             }

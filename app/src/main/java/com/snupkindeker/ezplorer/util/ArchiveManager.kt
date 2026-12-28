@@ -7,6 +7,7 @@ import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import net.lingala.zip4j.ZipFile
@@ -100,8 +101,8 @@ object ArchiveManager {
         }
     }
 
-    fun supportsEncryption(format: CreateArchiveFormat): Boolean =
-        format == CreateArchiveFormat.ZIP || format == CreateArchiveFormat.SEVEN_ZIP
+//    fun supportsEncryption(format: CreateArchiveFormat): Boolean =
+//        format == CreateArchiveFormat.ZIP || format == CreateArchiveFormat.SEVEN_ZIP
 
 
     @Volatile
@@ -176,13 +177,13 @@ object ArchiveManager {
             FileInputStream(file).use { raw ->
                 decompress(raw, single).use { if (looksLikeTar(it)) tar else single }
             }
-        } catch (t: Throwable) {
+        } catch (_: Throwable) {
             single
         }
     }
 
     private fun looksLikeTarFile(file: File): Boolean =
-        try { FileInputStream(file).use { looksLikeTar(it) } } catch (t: Throwable) { false }
+        try { FileInputStream(file).use { looksLikeTar(it) } } catch (_: Throwable) { false }
 
     private fun looksLikeTar(input: InputStream): Boolean {
         val h = ByteArray(512)
@@ -198,8 +199,14 @@ object ArchiveManager {
     }
 
     private fun decompress(raw: InputStream, kind: Kind): InputStream = when (kind) {
-        Kind.GZ, Kind.TAR_GZ -> GzipCompressorInputStream(raw, true)
-        Kind.XZ, Kind.TAR_XZ -> XZCompressorInputStream(raw, true)
+        Kind.GZ, Kind.TAR_GZ -> GzipCompressorInputStream.builder()
+            .setInputStream(raw)
+            .setDecompressConcatenated(true)
+            .get()
+        Kind.XZ, Kind.TAR_XZ -> XZCompressorInputStream.builder()
+            .setInputStream(raw)
+            .setDecompressConcatenated(true)
+            .get()
         Kind.BZ2, Kind.TAR_BZ2 -> BZip2CompressorInputStream(raw, true)
         else -> raw
     }
@@ -277,7 +284,7 @@ object ArchiveManager {
             zip.getInputStream(h).use { it.read() }
         } catch (e: ZipException) {
             if (isZipPasswordError(e, true)) throw PasswordSignal(wrong)
-        } catch (ignored: IOException) {
+        } catch (_: IOException) {
         }
     }
 
@@ -391,7 +398,7 @@ object ArchiveManager {
         }
         try {
             if (encrypted && password == null) throw PasswordSignal(false)
-            if (encrypted) verifyZipPassword(zip, wrong = password != null)
+            if (encrypted) verifyZipPassword(zip, wrong = true)
             zip.extractAll(dest.absolutePath)
         } catch (e: ZipException) {
             if (isZipPasswordError(e, encrypted)) throw PasswordSignal(password != null)
@@ -401,24 +408,26 @@ object ArchiveManager {
 
     private suspend fun extractTar(file: File, dest: File, kind: Kind, onProgress: ((Float) -> Unit)?) {
         val total = file.length().coerceAtLeast(1L)
-        FileInputStream(file).use { raw ->
-            val counting = CountingInputStream(raw)
-            decompress(counting, kind).use { dec ->
-                TarArchiveInputStream(dec).use { tis ->
-                    var entry = tis.nextEntry
-                    while (entry != null) {
-                        coroutineContext.ensureActive()
-                        val target = safeTarget(dest, entry.name)
-                        when {
-                            entry.isDirectory -> target.mkdirs()
-                            entry.isSymbolicLink || entry.isLink -> Unit
-                            else -> {
-                                target.parentFile?.mkdirs()
-                                FileOutputStream(target).use { out -> tis.copyTo(out) }
+        withContext(Dispatchers.IO) {
+            FileInputStream(file).use { raw ->
+                val counting = CountingInputStream(raw)
+                decompress(counting, kind).use { dec ->
+                    TarArchiveInputStream(dec).use { tis ->
+                        var entry = tis.nextEntry
+                        while (entry != null) {
+                            currentCoroutineContext().ensureActive()
+                            val target = safeTarget(dest, entry.name)
+                            when {
+                                entry.isDirectory -> target.mkdirs()
+                                entry.isSymbolicLink || entry.isLink -> Unit
+                                else -> {
+                                    target.parentFile?.mkdirs()
+                                    FileOutputStream(target).use { out -> tis.copyTo(out) }
+                                }
                             }
+                            onProgress?.invoke((counting.count.toFloat() / total).coerceIn(0f, 1f))
+                            entry = tis.nextEntry
                         }
-                        onProgress?.invoke((counting.count.toFloat() / total).coerceIn(0f, 1f))
-                        entry = tis.nextEntry
                     }
                 }
             }
@@ -456,7 +465,7 @@ object ArchiveManager {
             var done = 0L
 
             files.forEach { h ->
-                coroutineContext.ensureActive()
+                currentCoroutineContext().ensureActive()
                 val target = safeTarget(dest, h.fileName)
                 target.parentFile?.mkdirs()
                 var ok = false
