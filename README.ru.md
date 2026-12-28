@@ -1,6 +1,6 @@
 # Ezplorer
 
-[English version](README.md)
+[English](README.md) | [Русский](README.ru.md)
 
 **Ezplorer** — быстрый, современный и многофункциональный файловый менеджер для Android, написанный на Jetpack Compose и Material 3.
 
