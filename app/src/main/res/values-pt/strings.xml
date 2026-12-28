@@ -184,4 +184,12 @@
     <string name="date_yesterday">Ontem</string>
     <string name="date_this_week">Esta semana</string>
     <string name="date_this_month">Este mês</string>
+    <string name="archive_error_corrupted">O arquivo está corrompido</string>
+    <string name="archive_error_unsafe_path">Caminho inseguro no arquivo: %1$s</string>
+    <string name="archive_error_native">O mecanismo 7z/RAR5 não está disponível neste dispositivo</string>
+    <string name="archive_error_dest_inside_source">A pasta de destino está dentro da pasta que está sendo arquivada</string>
+    <string name="archive_error_dest_not_writable">Não foi possível gravar na pasta selecionada</string>
+    <string name="archive_extract_success">Extraído para %1$s</string>
+    <string name="archive_extracting">Extraindo…</string>
+    <string name="clipboard_label_paths">Caminhos dos arquivos</string>
 </resources>

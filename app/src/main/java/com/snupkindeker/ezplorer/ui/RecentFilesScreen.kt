@@ -93,7 +93,7 @@ fun RecentFilesScreen(
         onRefresh = { refreshTrigger++ }
     )
 
-    val grouped = remember(files) { groupByDate(files) }
+    val grouped = groupByDate(files)
 
     Scaffold(
         topBar = {

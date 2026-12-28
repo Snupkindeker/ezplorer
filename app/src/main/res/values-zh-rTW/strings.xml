@@ -184,4 +184,12 @@
     <string name="date_yesterday">昨天</string>
     <string name="date_this_week">本週</string>
     <string name="date_this_month">本月</string>
+    <string name="archive_error_corrupted">壓縮檔已損壞</string>
+    <string name="archive_error_unsafe_path">壓縮檔中的不安全路徑：%1$s</string>
+    <string name="archive_error_native">此裝置上無法使用 7z/RAR5 引擎</string>
+    <string name="archive_error_dest_inside_source">目標資料夾位於要壓縮的資料夾內</string>
+    <string name="archive_error_dest_not_writable">無法寫入所選資料夾</string>
+    <string name="archive_extract_success">已解壓縮到 %1$s</string>
+    <string name="archive_extracting">正在解壓縮…</string>
+    <string name="clipboard_label_paths">檔案路徑</string>
 </resources>

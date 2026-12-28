@@ -184,4 +184,12 @@
     <string name="date_yesterday">Ayer</string>
     <string name="date_this_week">Esta semana</string>
     <string name="date_this_month">Este mes</string>
+    <string name="archive_error_corrupted">El archivo está dañado</string>
+    <string name="archive_error_unsafe_path">Ruta no segura en el archivo: %1$s</string>
+    <string name="archive_error_native">El motor 7z/RAR5 no está disponible en este dispositivo</string>
+    <string name="archive_error_dest_inside_source">La carpeta de destino está dentro de la carpeta que se está archivando</string>
+    <string name="archive_error_dest_not_writable">No se pudo escribir en la carpeta seleccionada</string>
+    <string name="archive_extract_success">Extraído en %1$s</string>
+    <string name="archive_extracting">Extrayendo…</string>
+    <string name="clipboard_label_paths">Rutas de archivos</string>
 </resources>

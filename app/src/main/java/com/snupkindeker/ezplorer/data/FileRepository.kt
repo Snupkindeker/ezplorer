@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.webkit.MimeTypeMap
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.util.FileTypeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,11 +37,11 @@ class FileRepository(private val context: Context) {
                 .take(limit)
         }
 
-    suspend fun listDirectory(directory: File): List<FileItem> =
+    suspend fun listDirectory(context: Context, directory: File): List<FileItem> =
         withContext(Dispatchers.IO) {
             val children = try {
                 directory.listFiles()
-            } catch (e: SecurityException) {
+            } catch (_: SecurityException) {
                 null
             } ?: return@withContext emptyList()
 
@@ -59,7 +62,7 @@ class FileRepository(private val context: Context) {
                         mimeType      = null,
                         size          = 0L,
                         dateModified  = child.lastModified() / 1000L,
-                        fileTypeLabel = "Папка",
+                        fileTypeLabel = context.getString(R.string.folder_label),
                         isDirectory   = true
                     )
                 } else if (child.isFile) {

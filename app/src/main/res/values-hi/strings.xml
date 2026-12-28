@@ -184,4 +184,12 @@
     <string name="date_yesterday">कल</string>
     <string name="date_this_week">इस सप्ताह</string>
     <string name="date_this_month">इस महीने</string>
+    <string name="archive_error_corrupted">संग्रह दूषित है</string>
+    <string name="archive_error_unsafe_path">संग्रह में असुरक्षित पथ: %1$s</string>
+    <string name="archive_error_native">7z/RAR5 इंजन इस डिवाइस पर उपलब्ध नहीं है</string>
+    <string name="archive_error_dest_inside_source">गंतव्य फ़ोल्डर संग्रहित किए जा रहे फ़ोल्डर के अंदर है</string>
+    <string name="archive_error_dest_not_writable">चयनित फ़ोल्डर में लिखा नहीं जा सका</string>
+    <string name="archive_extract_success">%1$s में निकाला गया</string>
+    <string name="archive_extracting">निकाला जा रहा है…</string>
+    <string name="clipboard_label_paths">फ़ाइल पथ</string>
 </resources>

@@ -184,4 +184,12 @@
     <string name="date_yesterday">Yesterday</string>
     <string name="date_this_week">This week</string>
     <string name="date_this_month">This month</string>
+    <string name="archive_error_corrupted">Archive is corrupted</string>
+    <string name="archive_error_unsafe_path">Unsafe path in archive: %1$s</string>
+    <string name="archive_error_native">7z/RAR5 engine is unavailable on this device</string>
+    <string name="archive_error_dest_inside_source">Destination folder is inside the folder being archived</string>
+    <string name="archive_error_dest_not_writable">Cannot write to the selected folder</string>
+    <string name="archive_extract_success">Extracted to %1$s</string>
+    <string name="archive_extracting">Extracting…</string>
+    <string name="clipboard_label_paths">File paths</string>
 </resources>

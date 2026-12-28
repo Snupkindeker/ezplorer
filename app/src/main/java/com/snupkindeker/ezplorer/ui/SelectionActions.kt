@@ -248,10 +248,10 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
     controller.pendingOperation?.let { op ->
         val isMove = op is PendingFileOperation.Move
         FolderPickerDialog(
-            title = stringResource(R.string.extract_to_title),
-            confirmLabel = stringResource(R.string.extract_confirm),
-            onDismiss = controller::dismissExtract,
-            onFolderSelected = controller::confirmExtractFolder
+            title = stringResource(if (isMove) R.string.move_to_title else R.string.copy_to_title),
+            confirmLabel = stringResource(if (isMove) R.string.move_confirm else R.string.copy_confirm),
+            onDismiss = controller::dismissPending,
+            onFolderSelected = controller::confirmPendingFolder
         )
     }
 
@@ -271,7 +271,6 @@ fun SelectionActionDialogs(controller: SelectionActionController) {
         val defaultName = if (req.items.size == 1)
             req.items.first().name.substringBeforeLast('.', req.items.first().name)
         else "archive"
-
         CreateArchiveDialog(
             defaultName = defaultName,
             onDismiss = controller::dismissCreateArchive,

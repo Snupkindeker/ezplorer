@@ -184,4 +184,12 @@
     <string name="date_yesterday">Hier</string>
     <string name="date_this_week">Cette semaine</string>
     <string name="date_this_month">Ce mois-ci</string>
+    <string name="archive_error_corrupted">L\'archive est corrompue</string>
+    <string name="archive_error_unsafe_path">Chemin non sécurisé dans l\'archive : %1$s</string>
+    <string name="archive_error_native">Le moteur 7z/RAR5 n\'est pas disponible sur cet appareil</string>
+    <string name="archive_error_dest_inside_source">Le dossier de destination se trouve à l\'intérieur du dossier à archiver</string>
+    <string name="archive_error_dest_not_writable">Impossible d\'écrire dans le dossier sélectionné</string>
+    <string name="archive_extract_success">Extrait dans %1$s</string>
+    <string name="archive_extracting">Extraction…</string>
+    <string name="clipboard_label_paths">Chemins des fichiers</string>
 </resources>

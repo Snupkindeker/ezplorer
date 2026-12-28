@@ -184,4 +184,12 @@
     <string name="date_yesterday">昨日</string>
     <string name="date_this_week">今週</string>
     <string name="date_this_month">今月</string>
+    <string name="archive_error_corrupted">アーカイブが破損しています</string>
+    <string name="archive_error_unsafe_path">アーカイブ内の安全でないパス: %1$s</string>
+    <string name="archive_error_native">7z/RAR5 エンジンはこのデバイスで利用できません</string>
+    <string name="archive_error_dest_inside_source">保存先フォルダーがアーカイブ対象のフォルダー内にあります</string>
+    <string name="archive_error_dest_not_writable">選択したフォルダーに書き込めませんでした</string>
+    <string name="archive_extract_success">%1$s に展開しました</string>
+    <string name="archive_extracting">展開中…</string>
+    <string name="clipboard_label_paths">ファイルパス</string>
 </resources>

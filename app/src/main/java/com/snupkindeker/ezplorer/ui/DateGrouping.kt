@@ -1,11 +1,15 @@
 package com.snupkindeker.ezplorer.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.snupkindeker.ezplorer.R
 import com.snupkindeker.ezplorer.data.FileItem
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+@Composable
 fun groupByDate(files: List<FileItem>): Map<String, List<FileItem>> {
     val now = Calendar.getInstance()
 
@@ -31,10 +35,10 @@ fun groupByDate(files: List<FileItem>): Map<String, List<FileItem>> {
     files.sortedByDescending { it.dateModified }.forEach { file ->
         val t = file.dateModifiedMillis
         val label = when {
-            t >= today.timeInMillis     -> "Сегодня"
-            t >= yesterday.timeInMillis -> "Вчера"
-            t >= weekAgo.timeInMillis   -> "На этой неделе"
-            t >= monthAgo.timeInMillis  -> "В этом месяце"
+            t >= today.timeInMillis     -> stringResource(R.string.date_today)
+            t >= yesterday.timeInMillis -> stringResource(R.string.date_yesterday)
+            t >= weekAgo.timeInMillis   -> stringResource(R.string.date_this_week)
+            t >= monthAgo.timeInMillis  -> stringResource(R.string.date_this_month)
             else -> monthFormat.format(Date(t))
                 .replaceFirstChar { it.uppercase() }
         }

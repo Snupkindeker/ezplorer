@@ -41,7 +41,7 @@ fun FolderPickerDialog(
 
     LaunchedEffect(currentDir) {
         isLoading = true
-        folders = repository.listDirectory(currentDir).filter { it.isDirectory }
+        folders = repository.listDirectory(context, currentDir).filter { it.isDirectory }
         isLoading = false
     }
 

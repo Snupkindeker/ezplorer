@@ -1,5 +1,6 @@
 package com.snupkindeker.ezplorer.ui
 
+import android.content.Context
 import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -69,7 +70,7 @@ fun FileBrowserScreen(
     LaunchedEffect(state, refreshTrigger) {
         isLoading = true
         files = when (state) {
-            is BrowserState.Directory -> repository.listDirectory(state.dir)
+            is BrowserState.Directory -> repository.listDirectory(context, state.dir)
             is BrowserState.Category -> repository.getCategoryFiles(state.category)
         }
         isLoading = false
@@ -354,7 +355,7 @@ private fun CategoryContent(
     onClick: (FileItem) -> Unit,
     onLongClick: (FileItem) -> Unit
 ) {
-    val grouped = remember(files) { groupByDate(files) }
+    val grouped = groupByDate(files)
 
     if (isGrid) {
         LazyVerticalGrid(

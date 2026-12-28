@@ -184,4 +184,12 @@
     <string name="date_yesterday">Gestern</string>
     <string name="date_this_week">Diese Woche</string>
     <string name="date_this_month">Dieser Monat</string>
+    <string name="archive_error_corrupted">Archiv ist beschädigt</string>
+    <string name="archive_error_unsafe_path">Unsicherer Pfad im Archiv: %1$s</string>
+    <string name="archive_error_native">Die 7z/RAR5-Engine ist auf diesem Gerät nicht verfügbar</string>
+    <string name="archive_error_dest_inside_source">Der Zielordner befindet sich innerhalb des zu archivierenden Ordners</string>
+    <string name="archive_error_dest_not_writable">Konnte nicht in den ausgewählten Ordner schreiben</string>
+    <string name="archive_extract_success">In %1$s extrahiert</string>
+    <string name="archive_extracting">Wird extrahiert…</string>
+    <string name="clipboard_label_paths">Dateipfade</string>
 </resources>

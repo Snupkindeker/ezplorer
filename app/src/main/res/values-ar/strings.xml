@@ -184,4 +184,11 @@
     <string name="date_yesterday">أمس</string>
     <string name="date_this_week">هذا الأسبوع</string>
     <string name="date_this_month">هذا الشهر</string>
+    <string name="archive_error_corrupted">الأرشيف تالف</string>
+    <string name="archive_error_unsafe_path">مسار غير آمن في الأرشيف: %1$s</string>
+    <string name="archive_error_dest_inside_source">المجلد الهدف داخل المجلد الذي تتم أرشفته</string>
+    <string name="archive_error_dest_not_writable">تعذرت الكتابة إلى المجلد المحدد</string>
+    <string name="archive_extract_success">تم الاستخراج إلى %1$s</string>
+    <string name="archive_extracting">جارٍ الاستخراج…</string>
+    <string name="clipboard_label_paths">مسارات الملفات</string>
 </resources>
