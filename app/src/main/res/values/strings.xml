@@ -60,7 +60,7 @@
     <string name="search_title_everywhere">Поиск</string>
     <string name="search_title_folder">Поиск: %1$s</string>
     <string name="search_title_category">Поиск: %1$s</string>
-    <string name="searching">Поиск...</string>
+    <string name="searching">Поиск…</string>
     <string name="nothing_found">Ничего не найдено</string>
     <string name="found_count">Найдено: %1$d</string>
 
@@ -72,11 +72,11 @@
     <string name="action_delete">Удалить</string>
     <string name="action_more">Ещё</string>
     <string name="action_copy_path">Копировать в буфер обмена</string>
-    <string name="action_copy_to">Копировать в...</string>
+    <string name="action_copy_to">Копировать в…</string>
     <string name="action_rename">Переименовать</string>
     <string name="action_open_with">Открыть в другом приложении</string>
     <string name="action_details">Сведения</string>
-    <string name="action_extract">Извлечь в...</string>
+    <string name="action_extract">Извлечь в…</string>
     <string name="action_add_to_archive">Добавить в архив</string>
 
     <!-- Диалог удаления -->
@@ -85,9 +85,9 @@
     <string name="delete_dialog_multi">Удалить выбранные файлы (%1$d)?</string>
 
     <!-- Диалоги операций -->
-    <string name="move_to_title">Переместить в...</string>
-    <string name="copy_to_title">Копировать в...</string>
-    <string name="extract_to_title">Извлечь в...</string>
+    <string name="move_to_title">Переместить в…</string>
+    <string name="copy_to_title">Копировать в…</string>
+    <string name="extract_to_title">Извлечь в…</string>
     <string name="move_confirm">Переместить</string>
     <string name="copy_confirm">Копировать</string>
     <string name="extract_confirm">Извлечь</string>
@@ -109,7 +109,7 @@
     <string name="details_empty_value">—</string>
 
     <!-- Архивы -->
-    <string name="archive_viewer_extract">Извлечь в...</string>
+    <string name="archive_viewer_extract">Извлечь в…</string>
     <string name="create_archive_title">Добавить в архив</string>
     <string name="create_archive_name">Имя архива</string>
     <string name="create_archive_format">Формат: %1$s</string>
