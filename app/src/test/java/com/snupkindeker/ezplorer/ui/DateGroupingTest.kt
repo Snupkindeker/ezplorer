@@ -19,39 +19,53 @@ class DateGroupingTest {
         isDirectory = false
     )
 
+    private fun localizedMap(files: List<FileItem>): Map<String, List<FileItem>> {
+        val grouped = groupFilesByDate(files)
+        return grouped.entries.associate { (label, list) ->
+            val key = when (label.bucket) {
+                DateBucket.TODAY -> "Сегодня"
+                DateBucket.YESTERDAY -> "Вчера"
+                DateBucket.THIS_WEEK -> "На этой неделе"
+                DateBucket.THIS_MONTH -> "В этом месяце"
+                DateBucket.MONTH_YEAR -> label.monthYear.orEmpty()
+            }
+            key to list
+        }
+    }
+
     @Test fun emptyList_returnsEmptyMap() {
-        assertTrue(groupByDate(emptyList()).isEmpty())
+        assertTrue(groupFilesByDate(emptyList()).isEmpty())
     }
 
     @Test fun todayFile_goesToTodayGroup() {
         val nowSec = System.currentTimeMillis() / 1000
-        val map = groupByDate(listOf(fileWithDate("today", nowSec)))
+        val map = localizedMap(listOf(fileWithDate("today", nowSec)))
         assertTrue(map.containsKey("Сегодня"))
         assertEquals("today", map["Сегодня"]!!.first().name)
     }
 
     @Test fun yesterdayFile_goesToYesterdayGroup() {
         val nowSec = System.currentTimeMillis() / 1000
-        val map = groupByDate(listOf(fileWithDate("y", nowSec - 24 * 3600)))
+        val map = localizedMap(listOf(fileWithDate("y", nowSec - 24 * 3600)))
         assertTrue(map.containsKey("Вчера"))
         assertEquals("y", map["Вчера"]!!.first().name)
     }
 
     @Test fun threeDaysAgo_goesToThisWeekGroup() {
         val nowSec = System.currentTimeMillis() / 1000
-        val map = groupByDate(listOf(fileWithDate("w", nowSec - 3 * 24 * 3600)))
+        val map = localizedMap(listOf(fileWithDate("w", nowSec - 3 * 24 * 3600)))
         assertTrue(map.containsKey("На этой неделе"))
     }
 
     @Test fun tenDaysAgo_goesToThisMonthGroup() {
         val nowSec = System.currentTimeMillis() / 1000
-        val map = groupByDate(listOf(fileWithDate("m", nowSec - 10 * 24 * 3600)))
+        val map = localizedMap(listOf(fileWithDate("m", nowSec - 10 * 24 * 3600)))
         assertTrue(map.containsKey("В этом месяце"))
     }
 
     @Test fun oldFile_goesToMonthYearGroup() {
         val nowSec = System.currentTimeMillis() / 1000
-        val map = groupByDate(listOf(fileWithDate("old", nowSec - 400L * 24 * 3600)))
+        val map = localizedMap(listOf(fileWithDate("old", nowSec - 400L * 24 * 3600)))
         val key = map.keys.first()
         assertFalse(key in setOf("Сегодня", "Вчера", "На этой неделе", "В этом месяце"))
         assertTrue(key.isNotEmpty())
@@ -63,7 +77,7 @@ class DateGroupingTest {
             fileWithDate("older", nowSec - 3600),
             fileWithDate("newer", nowSec)
         )
-        val map = groupByDate(files)
+        val map = localizedMap(files)
         val today = map["Сегодня"]
         assertEquals(listOf("newer", "older"), today!!.map { it.name })
     }
@@ -76,7 +90,7 @@ class DateGroupingTest {
             fileWithDate("w", nowSec - 3 * 24 * 3600),
             fileWithDate("m", nowSec - 10 * 24 * 3600)
         )
-        val map = groupByDate(files)
+        val map = localizedMap(files)
         assertEquals(setOf("Сегодня", "Вчера", "На этой неделе", "В этом месяце"), map.keys)
     }
 }
