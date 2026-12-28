@@ -7,7 +7,6 @@ tukaani-xz = "1.13"
 junrar = "8.1.2"
 slf4j = "1.7.36"
 zip4j = "2.12.0"
-sevenzip = "Release-16.02-2.03"
 coil = "3.7.0"
 junit = "4.13.2"
 
@@ -40,7 +39,7 @@ tukaani-xz = { group = "org.tukaani", name = "xz", version.ref = "tukaani-xz" }
 junrar = { group = "com.github.junrar", name = "junrar", version.ref = "junrar" }
 slf4j-android = { group = "org.slf4j", name = "slf4j-android", version.ref = "slf4j" }
 zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
-sevenzip-jbinding = { group = "com.github.omicronapps", name = "7-Zip-JBinding-4Android", version = "sevenzip" }
+sevenzip-jbinding = { group = "com.github.omicronapps", name = "7-Zip-JBinding-4Android", version = "Release-16.02-2.03" }
 
 # Тестовые библиотеки
 junit = { group = "junit", name = "junit", version.ref = "junit" }
