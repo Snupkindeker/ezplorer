@@ -89,20 +89,23 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("io.coil-kt:coil-compose:2.7.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     // --- архивы ---
-    implementation("org.apache.commons:commons-compress:1.28.0")
-    implementation("org.tukaani:xz:1.10")              // обязателен для XZ (optional-зависимость compress)
-    implementation("com.github.junrar:junrar:8.1.2")   // только RAR4
-    implementation("org.slf4j:slf4j-android:1.7.36")   // логгер для junrar, иначе warning в logcat
-    implementation("net.lingala.zip4j:zip4j:2.11.5")
-    implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02") // 7z + RAR5, нативы
+    implementation(libs.commons.compress)
+    implementation(libs.tukaani.xz)
+    implementation(libs.junrar)
+    implementation(libs.slf4j.android)
+    implementation(libs.zip4j)
+    implementation(libs.sevenzip.jbinding)
 
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
