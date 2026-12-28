@@ -63,7 +63,7 @@ Supports viewing, extracting, and creating archives with password support.
 - Persisted via `SharedPreferences` + `StateFlow`.
 
 ### 🌍 Localization
-- Full Russian and English UI localization (`values/strings.xml`, `values-en/strings.xml`), including localized date headers, file types, size units, and category titles.
+- Full 13 language localization, including localized date headers, file types, size units, and category titles.
 
 ---
 
