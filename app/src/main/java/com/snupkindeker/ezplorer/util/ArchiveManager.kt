@@ -48,7 +48,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.util.Locale
-import kotlin.coroutines.coroutineContext
 
 sealed class ArchiveOpenResult {
     data class Success(val entries: List<ArchiveEntry>) : ArchiveOpenResult()
