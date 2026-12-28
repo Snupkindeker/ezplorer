@@ -62,6 +62,21 @@ android {
     buildFeatures {
         compose = true
     }
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/INDEX.LIST"
+            )
+        }
+        jniLibs {
+            pickFirsts += setOf("**/lib7-Zip-JBinding.so")
+        }
+    }
 }
 
 dependencies {
@@ -73,16 +88,21 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // --- архивы ---
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("org.tukaani:xz:1.10")              // обязателен для XZ (optional-зависимость compress)
+    implementation("com.github.junrar:junrar:8.1.2")   // только RAR4
+    implementation("org.slf4j:slf4j-android:1.7.36")   // логгер для junrar, иначе warning в logcat
+    implementation("net.lingala.zip4j:zip4j:2.11.5")
+    implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02") // 7z + RAR5, нативы
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("io.coil-kt:coil-compose:2.7.0")
-    implementation("org.tukaani:xz:1.10")
-    implementation("org.apache.commons:commons-compress:1.28.0")
-    implementation("com.github.junrar:junrar:8.1.2")
-    implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02")
-    implementation("com.github.omicronapps:7-Zip-JBinding-4Android:Release-16.02-2.02")
-    implementation("net.lingala.zip4j:zip4j:2.11.5")
 }

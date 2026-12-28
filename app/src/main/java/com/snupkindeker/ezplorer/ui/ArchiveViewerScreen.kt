@@ -1,9 +1,8 @@
 package com.snupkindeker.ezplorer.ui
 
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Lock
@@ -11,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -19,6 +19,7 @@ import com.snupkindeker.ezplorer.data.FileItem
 import com.snupkindeker.ezplorer.util.ArchiveEntry
 import com.snupkindeker.ezplorer.util.ArchiveManager
 import com.snupkindeker.ezplorer.util.ArchiveOpenResult
+import com.snupkindeker.ezplorer.util.ArchivePasswordRequiredException
 import com.snupkindeker.ezplorer.util.formatFileSize
 import kotlinx.coroutines.launch
 import java.io.File
@@ -29,46 +30,91 @@ fun ArchiveViewerScreen(
     archiveFile: FileItem,
     onBack: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
-    var entries by remember { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var password by remember { mutableStateOf<String?>(null) }
-    // var passwordRequired by remember { mutableStateOf(false) }
-    var wrongPassword by remember { mutableStateOf(false) }
-    var showPasswordDialog by remember { mutableStateOf(false) }
-    var showFolderPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val key = archiveFile.path
+    val archive = remember(key) { File(archiveFile.path) }
+
+    var entries by remember(key) { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
+    var isLoading by remember(key) { mutableStateOf(true) }
+    var isExtracting by remember(key) { mutableStateOf(false) }
+    var progress by remember(key) { mutableStateOf(-1f) }
+    var error by remember(key) { mutableStateOf<String?>(null) }
+    var password by remember(key) { mutableStateOf<String?>(null) }
+    var wrongPassword by remember(key) { mutableStateOf(false) }
+    var showPasswordDialog by remember(key) { mutableStateOf(false) }
+    var showFolderPicker by remember(key) { mutableStateOf(false) }
+    // куда извлечь после того, как пользователь введёт пароль
+    var pendingDest by remember(key) { mutableStateOf<File?>(null) }
+
+    fun extract(dest: File, pwd: String?) {
+        scope.launch {
+            isExtracting = true
+            progress = -1f
+            val result = ArchiveManager.extractArchive(context, archive, dest, pwd) { p -> progress = p }
+            isExtracting = false
+            progress = -1f
+            result.onSuccess {
+                password = pwd
+                pendingDest = null
+                wrongPassword = false
+                snackbarHostState.showSnackbar(
+                    context.getString(R.string.archive_extract_success, dest.name)
+                )
+            }.onFailure { e ->
+                if (e is ArchivePasswordRequiredException) {
+                    wrongPassword = e.wrong          // ← раньше тут всегда было false
+                    pendingDest = dest
+                    showPasswordDialog = true
+                } else {
+                    pendingDest = null
+                    snackbarHostState.showSnackbar(
+                        e.message ?: context.getString(R.string.archive_error_extract)
+                    )
+                }
+            }
+        }
+    }
 
     fun load(pwd: String?) {
         scope.launch {
             isLoading = true
-            when (val res = ArchiveManager.openArchive(context, File(archiveFile.path), pwd)) {
+            error = null                            // ← раньше ошибка «залипала» навсегда
+            when (val res = ArchiveManager.openArchive(context, archive, pwd)) {
                 is ArchiveOpenResult.Success -> {
                     entries = res.entries
                     password = pwd
                     wrongPassword = false
+                    isLoading = false
+                    pendingDest?.let { extract(it, pwd) } // пароль ввели ради извлечения — продолжаем
                 }
                 is ArchiveOpenResult.PasswordRequired -> {
+                    isLoading = false
                     wrongPassword = res.wrong
                     showPasswordDialog = true
                 }
-                is ArchiveOpenResult.Error -> error = res.message
+                is ArchiveOpenResult.Error -> {
+                    isLoading = false
+                    error = res.message
+                }
             }
-            isLoading = false
         }
     }
 
-    LaunchedEffect(archiveFile.path) { load(null) }
+    LaunchedEffect(key) { load(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(archiveFile.name) },
+                title = { Text(archiveFile.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
-                            R.string.back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -76,13 +122,28 @@ fun ArchiveViewerScreen(
         bottomBar = {
             if (entries.isNotEmpty()) {
                 Surface(tonalElevation = 3.dp) {
-                    Button(
-                        onClick = { showFolderPicker = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(stringResource(R.string.archive_viewer_extract))
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        if (isExtracting) {
+                            Text(
+                                stringResource(R.string.archive_extracting),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            if (progress >= 0f) {
+                                LinearProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        Button(
+                            onClick = { showFolderPicker = true },
+                            enabled = !isExtracting,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.archive_viewer_extract)) }
                     }
                 }
             }
@@ -91,12 +152,16 @@ fun ArchiveViewerScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                error != null -> Text(error!!, modifier = Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.error)
+                error != null -> Text(
+                    error!!,
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                    color = MaterialTheme.colorScheme.error
+                )
                 else -> LazyColumn(Modifier.fillMaxSize()) {
-                    items(entries, key = { it.name }) { entry ->
+                    // составной ключ: в архивах бывают дубликаты имён → иначе краш LazyColumn
+                    itemsIndexed(entries, key = { i, e -> "$i:${e.name}" }) { _, entry ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -111,7 +176,11 @@ fun ArchiveViewerScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (!entry.isDirectory) {
-                                Text(formatFileSize(context, entry.size), style = MaterialTheme.typography.bodySmall)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    formatFileSize(context, entry.size),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                             }
                         }
                     }
@@ -123,10 +192,15 @@ fun ArchiveViewerScreen(
     if (showPasswordDialog) {
         ArchivePasswordDialog(
             wrong = wrongPassword,
-            onDismiss = { showPasswordDialog = false },
+            onDismiss = {
+                showPasswordDialog = false
+                pendingDest = null
+                if (entries.isEmpty()) error = context.getString(R.string.archive_password_required)
+            },
             onConfirm = { pwd ->
                 showPasswordDialog = false
-                load(pwd)
+                val dest = pendingDest
+                if (dest != null) extract(dest, pwd) else load(pwd)
             }
         )
     }
@@ -138,23 +212,7 @@ fun ArchiveViewerScreen(
             onDismiss = { showFolderPicker = false },
             onFolderSelected = { dest ->
                 showFolderPicker = false
-                scope.launch {
-                    val result = ArchiveManager.extractArchive(
-                        context,
-                        File(archiveFile.path),
-                        dest,
-                        password
-                    )
-                    if (result.isFailure) {
-                        val msg = result.exceptionOrNull()?.message.orEmpty()
-                        if (msg == ArchiveManager.ERR_PASSWORD_REQUIRED || msg.contains("PASSWORD", true)) {
-                            wrongPassword = false
-                            showPasswordDialog = true
-                        } else {
-                            error = msg
-                        }
-                    }
-                }
+                extract(dest, password)
             }
         )
     }
